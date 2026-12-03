@@ -125,9 +125,6 @@ class TestResponsiveNavigation:
 # used above, so it catches fixed-width controls that 375 hides.
 REFLOW_WIDTH = (320, 640)
 
-# Both defects were measured live (dev, 2026-10-31): the search box on each page
-# is wider than the viewport (datasets 376px wide, glossary 325px wide). Strict,
-# so the day one is fixed this test says so and the marker comes off.
 
 def _settled_overflow(driver, ready_selector=None):
     """(overflowing, body_width, window_width) once the page has rendered and stopped changing.
