@@ -128,8 +128,6 @@ REFLOW_WIDTH = (320, 640)
 # Both defects were measured live (dev, 2026-10-31): the search box on each page
 # is wider than the viewport (datasets 376px wide, glossary 325px wide). Strict,
 # so the day one is fixed this test says so and the marker comes off.
-_OVERFLOW_DEFECT = "Measured live: a search control is wider than the 320px viewport, so the page scrolls horizontally"
-
 
 def _settled_overflow(driver, ready_selector=None):
     """(overflowing, body_width, window_width) once the page has rendered and stopped changing.
@@ -169,10 +167,8 @@ class TestReflowAt320:
             pytest.param("", None, id="home"),
             pytest.param("about-us", None, id="about-us"),
             pytest.param("privacy-policy", None, id="privacy-policy"),
-            pytest.param("datasets", "main input", id="datasets",
-                         marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=_OVERFLOW_DEFECT)),
-            pytest.param("glossary", "main input", id="glossary",
-                         marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=_OVERFLOW_DEFECT)),
+            pytest.param("datasets", "main input", id="datasets"),
+            pytest.param("glossary", "main input", id="glossary"),
         ],
     )
     def test_page_reflows_at_320px(self, driver, path, ready_selector):
