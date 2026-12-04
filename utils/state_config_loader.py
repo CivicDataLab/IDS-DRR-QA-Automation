@@ -68,7 +68,12 @@ class StateConfigLoader:
         Returns:
             list: State keys
         """
-        return list(self.states_config.keys())
+        keys = list(self.states_config.keys())
+        # A deployment that advertises only some states (prod) sets
+        # EXPECTED_VISIBLE_STATES=assam,himachal-pradesh; the rest are not testable there.
+        visible = {n.strip().lower().replace("-", "_").replace(" ", "_")
+                   for n in os.getenv("EXPECTED_VISIBLE_STATES", "").split(",") if n.strip()}
+        return [k for k in keys if k in visible] if visible else keys
 
     def get_state_indicators(self, state_key: str, section: str = None) -> List[Dict]:
         """
