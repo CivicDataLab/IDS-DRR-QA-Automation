@@ -411,3 +411,19 @@ class TestComponentAccessibility:
         """Test components meet WCAG accessibility standards"""
         # Would require accessibility testing library
         pass
+
+
+@pytest.mark.component
+@pytest.mark.smoke
+class TestAboutPastCollaborators:
+    """OCP left the footer and now appears on About us as a past collaborator"""
+
+    def test_ocp_listed_as_past_collaborator(self, driver):
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import WebDriverWait
+        common_page = CommonPage(driver)
+        assert common_page.navigate_to_about_us(), "Failed to navigate to about us"
+        WebDriverWait(driver, 20).until(lambda d: d.find_elements(
+            By.XPATH, "//*[normalize-space()='Past Collaborators']"))
+        assert driver.find_elements(
+            By.XPATH, "//img[@alt='Open Contracting Partnership Logo']"), "OCP card missing under Past Collaborators"
