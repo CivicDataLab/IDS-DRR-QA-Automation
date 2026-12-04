@@ -427,3 +427,14 @@ class TestAboutPastCollaborators:
             By.XPATH, "//*[normalize-space()='Past Collaborators']"))
         assert driver.find_elements(
             By.XPATH, "//img[@alt='Open Contracting Partnership Logo']"), "OCP card missing under Past Collaborators"
+
+    def test_about_osdma_and_removed_ocp_sentence(self, driver):
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import WebDriverWait
+        common_page = CommonPage(driver)
+        assert common_page.navigate_to_about_us(), "Failed to navigate to about us"
+        WebDriverWait(driver, 20).until(lambda d: d.find_elements(
+            By.XPATH, "//img[@alt='OSDMA Logo']"))
+        assert not driver.find_elements(
+            By.XPATH, "//*[contains(normalize-space(),'4-year project led by CivicDataLab')]"
+        ), "Removed OCP sentence is back on About us"
