@@ -29,7 +29,7 @@ class TestDatasetNavigation:
     def test_dataset_page_footer_visible(self, driver):
         """Verify footer is visible on dataset page
 
-        The dataset page footer is the site-wide footer (CDL + OCP only) — the
+        The dataset page footer is the site-wide footer (CDL only) — the
         partner logos checked by check_all_footer_elements() are Home-only, see
         CommonPage.check_global_footer_elements().
         """

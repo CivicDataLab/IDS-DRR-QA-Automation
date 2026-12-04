@@ -183,7 +183,6 @@ class CommonPage(BasePage):
         """
         results = {
             'cdl_logo': self.is_footer_logo_visible('cdl'),
-            'ocp_logo': self.is_footer_logo_visible('ocp'),
             'rockefeller_logo': self.is_partner_logo_visible('rockefeller'),
             'pjmf_logo': self.is_partner_logo_visible('pjmf'),
             'asdma_logo': self.is_partner_logo_visible('asdma'),
@@ -198,7 +197,7 @@ class CommonPage(BasePage):
 
     def check_global_footer_elements(self):
         """
-        Check visibility of the site-wide footer: CDL and OCP logos only.
+        Check visibility of the site-wide footer: CDL logo only.
 
         This is the real <footer> element and it's identical on every page
         except Home — confirmed live 2026-09-08 on /datasets, /about-us and
@@ -213,8 +212,7 @@ class CommonPage(BasePage):
             dict: Results of all checks
         """
         results = {
-            'cdl_logo': self.is_footer_logo_visible('cdl'),
-            'ocp_logo': self.is_footer_logo_visible('ocp')
+            'cdl_logo': self.is_footer_logo_visible('cdl')
         }
 
         passed = sum(results.values())

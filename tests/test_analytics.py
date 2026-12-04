@@ -115,7 +115,7 @@ class TestMultiStateNavigation:
     @pytest.mark.parametrize("state_key", config_loader.get_all_states())
     def test_analytics_page_footer_visible(self, driver, state_key):
         """Verify footer logos are visible on analytics page for each state
-        Analytics page footer contains only: IDS-DRR, CDL, and OCP logos"""
+        Analytics page footer contains only: IDS-DRR and CDL logos"""
         common_page = CommonPage(driver)
         analytics_page = AnalyticsPage(driver)
 

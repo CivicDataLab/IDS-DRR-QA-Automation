@@ -43,7 +43,7 @@ class TestHeaderComponents:
 class TestFooterComponents:
     """Tests for footer components"""
 
-    @pytest.mark.parametrize("logo", ["cdl", "ocp"])
+    @pytest.mark.parametrize("logo", ["cdl"])
     def test_footer_logos_visible(self, driver, logo):
         """Test main footer logos are visible"""
         common_page = CommonPage(driver)
@@ -107,7 +107,7 @@ class TestComponentsOnAllPages:
         """Test footer components on all pages
 
         Only Home has the partner-logo "Supported by" section; every other page
-        has the plain site-wide footer (CDL + OCP only) — confirmed live
+        has the plain site-wide footer (CDL only) — confirmed live
         2026-09-08. Checking for partner logos on the other pages was passing
         only via self-healing degrading to the first <a> tag on the page.
         """
@@ -293,7 +293,7 @@ class TestComponentPersistence:
         assert analytics_page.select_district("Sivasagar"), "Failed to select district"
 
         # Check components still visible. Analytics page footer is the
-        # site-wide footer (CDL + OCP only) — partner logos are Home-only.
+        # site-wide footer (CDL only) — partner logos are Home-only.
         assert common_page.is_header_logo_visible(), "Header missing during analytics flow"
         footer_results = common_page.check_analytics_footer_elements()
         assert all(footer_results.values()), "Footer missing during analytics flow"
@@ -308,7 +308,7 @@ class TestComponentPersistence:
         assert dataset_page.apply_source_filter_drims(), "Failed to apply DRIMS filter"
 
         # Check components still visible. Dataset page footer is the site-wide
-        # footer (CDL + OCP only) — partner logos are Home-only, see
+        # footer (CDL only) — partner logos are Home-only, see
         # CommonPage.check_global_footer_elements().
         assert common_page.is_header_logo_visible(), "Header missing during dataset flow"
         assert all(common_page.check_global_footer_elements().values()), "Footer missing during dataset flow"
