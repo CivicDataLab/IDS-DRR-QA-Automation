@@ -43,7 +43,7 @@ class TestHeaderComponents:
 class TestFooterComponents:
     """Tests for footer components"""
 
-    @pytest.mark.parametrize("logo", ["cdl", "ocp"])
+    @pytest.mark.parametrize("logo", ["cdl"])
     def test_footer_logos_visible(self, driver, logo):
         """Test main footer logos are visible"""
         common_page = CommonPage(driver)
@@ -107,7 +107,7 @@ class TestComponentsOnAllPages:
         """Test footer components on all pages
 
         Only Home has the partner-logo "Supported by" section; every other page
-        has the plain site-wide footer (CDL + OCP only) — confirmed live
+        has the plain site-wide footer (CDL only) — confirmed live
         2026-09-08. Checking for partner logos on the other pages was passing
         only via self-healing degrading to the first <a> tag on the page.
         """
@@ -293,7 +293,7 @@ class TestComponentPersistence:
         assert analytics_page.select_district("Sivasagar"), "Failed to select district"
 
         # Check components still visible. Analytics page footer is the
-        # site-wide footer (CDL + OCP only) — partner logos are Home-only.
+        # site-wide footer (CDL only) — partner logos are Home-only.
         assert common_page.is_header_logo_visible(), "Header missing during analytics flow"
         footer_results = common_page.check_analytics_footer_elements()
         assert all(footer_results.values()), "Footer missing during analytics flow"
@@ -308,7 +308,7 @@ class TestComponentPersistence:
         assert dataset_page.apply_source_filter_drims(), "Failed to apply DRIMS filter"
 
         # Check components still visible. Dataset page footer is the site-wide
-        # footer (CDL + OCP only) — partner logos are Home-only, see
+        # footer (CDL only) — partner logos are Home-only, see
         # CommonPage.check_global_footer_elements().
         assert common_page.is_header_logo_visible(), "Header missing during dataset flow"
         assert all(common_page.check_global_footer_elements().values()), "Footer missing during dataset flow"
@@ -411,3 +411,30 @@ class TestComponentAccessibility:
         """Test components meet WCAG accessibility standards"""
         # Would require accessibility testing library
         pass
+
+
+@pytest.mark.component
+@pytest.mark.smoke
+class TestAboutPastCollaborators:
+    """OCP left the footer and now appears on About us as a past collaborator"""
+
+    def test_ocp_listed_as_past_collaborator(self, driver):
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import WebDriverWait
+        common_page = CommonPage(driver)
+        assert common_page.navigate_to_about_us(), "Failed to navigate to about us"
+        WebDriverWait(driver, 20).until(lambda d: d.find_elements(
+            By.XPATH, "//*[normalize-space()='Past Collaborators']"))
+        assert driver.find_elements(
+            By.XPATH, "//img[@alt='Open Contracting Partnership Logo']"), "OCP card missing under Past Collaborators"
+
+    def test_about_osdma_and_removed_ocp_sentence(self, driver):
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import WebDriverWait
+        common_page = CommonPage(driver)
+        assert common_page.navigate_to_about_us(), "Failed to navigate to about us"
+        WebDriverWait(driver, 20).until(lambda d: d.find_elements(
+            By.XPATH, "//img[@alt='OSDMA Logo']"))
+        assert not driver.find_elements(
+            By.XPATH, "//*[contains(normalize-space(),'4-year project led by CivicDataLab')]"
+        ), "Removed OCP sentence is back on About us"
