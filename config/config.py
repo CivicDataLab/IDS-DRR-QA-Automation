@@ -51,6 +51,21 @@ class Config:
         'IDS_DRR_BACKEND_GRAPHQL_URL', 'https://hp.drr.backend.open-contracting.in/graphql'
     )
 
+    # States the target environment advertises (comma-separated, e.g. "assam").
+    # Empty = every state is expected (dev). Prod sets this because unreleased
+    # states are hidden there; state-parametrized tests follow it.
+    EXPECTED_VISIBLE_STATES = [
+        n.strip().lower().replace("-", " ").replace("_", " ")
+        for n in os.getenv('EXPECTED_VISIBLE_STATES', '').split(',') if n.strip()
+    ]
+
+    @classmethod
+    def state_is_visible(cls, name):
+        """True if `name` (display name, slug or key) should be advertised on the target env."""
+        if not cls.EXPECTED_VISIBLE_STATES:
+            return True
+        return name.strip().lower().replace("-", " ").replace("_", " ") in cls.EXPECTED_VISIBLE_STATES
+
     # Timeout (seconds) for plain HTTP availability probes
     HTTP_TIMEOUT = int(os.getenv('HTTP_TIMEOUT', '20'))
 
