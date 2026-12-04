@@ -73,6 +73,8 @@ jobs:
       - name: Run pytest
         env:
           TARGET_ENV: ${{ inputs.target_env }}
+          PROD_VISIBLE_STATES: ${{ vars.PROD_VISIBLE_STATES }}
+          PROD_BACKEND_GRAPHQL_URL: ${{ vars.PROD_BACKEND_GRAPHQL_URL }}
           URL: ${{ secrets.URL }}
           DEV_URL: ${{ secrets.DEV_URL }}
           STAGING_URL: ${{ secrets.STAGING_URL }}
@@ -92,7 +94,13 @@ jobs:
           set -euo pipefail
 
           case "$TARGET_ENV" in
-            prod)    export TEST_URL="${URL}" ;;
+            prod)
+              export TEST_URL="${URL}"
+              # Prod advertises only released states; every state-parametrized test
+              # and the visibility checks follow this list (repo var, default Assam).
+              export EXPECTED_VISIBLE_STATES="${PROD_VISIBLE_STATES:-assam}"
+              export IDS_DRR_BACKEND_GRAPHQL_URL="${PROD_BACKEND_GRAPHQL_URL:-https://drr.backend.open-contracting.in/graphql}"
+              ;;
             staging) export TEST_URL="${STAGING_URL:-$URL}" ;;
             dev|*)   export TEST_URL="${DEV_URL:-$URL}" ;;
           esac
