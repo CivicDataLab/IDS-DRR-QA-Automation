@@ -7,7 +7,9 @@ that contract against the target environment:
 
   * getStates returns exactly the expected visible states (when
     EXPECTED_VISIBLE_STATES is set; on dev it is unset and every state shows);
-  * a hidden state's analytics route 404s on the frontend instead of rendering.
+  * a hidden state's dashboard (/en/<slug>/flood/analytics) 404s on the frontend. The
+    shorter /en/<slug>/analytics redirects to the state hub, which still renders a
+    heading for any state in the branding config, so it is not the signal.
 
 Set EXPECTED_VISIBLE_STATES=assam (what _test.yml does for prod) and run:
     pytest tests/test_state_visibility.py -v
@@ -45,6 +47,6 @@ def test_get_states_lists_exactly_the_visible_states():
 def test_hidden_state_route_is_not_found(slug):
     if slug == "none":
         pytest.skip("no hidden states for this environment")
-    url = f"{Config.BASE_URL.rstrip('/')}/en/{slug}/analytics"
+    url = f"{Config.BASE_URL.rstrip('/')}/en/{slug}/flood/analytics"
     status = requests.get(url, timeout=Config.HTTP_TIMEOUT, allow_redirects=True).status_code
     assert status == 404, f"hidden state {slug} is reachable: {url} returned HTTP {status}"
