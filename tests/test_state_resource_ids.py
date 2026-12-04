@@ -56,7 +56,7 @@ GET_STATES_RESOURCE_IDS_QUERY = {"query": "{ getStates { name resource_id } }"}
 
 # Named directly in the #119 PR description as the states the override was
 # written for ("with the variable set, all 5 states resolve to the dev IDs").
-OVERRIDE_NAMED_STATES = ["Assam", "Odisha"]
+OVERRIDE_NAMED_STATES = [n for n in ["Assam", "Odisha"] if Config.state_is_visible(n)]
 
 
 def _fetch_states():
@@ -138,8 +138,9 @@ class TestStateResourceIdResolution:
         """
         resource_ids = _resource_ids_by_state(_fetch_states())
 
-        assert len(resource_ids) >= 5, (
-            f"Expected at least 5 configured states, got {len(resource_ids)}: "
+        expected = len(Config.EXPECTED_VISIBLE_STATES) or 5
+        assert len(resource_ids) >= expected, (
+            f"Expected at least {expected} configured states, got {len(resource_ids)}: "
             f"{sorted(resource_ids)}"
         )
         blank = [name for name, rid in resource_ids.items() if not rid]

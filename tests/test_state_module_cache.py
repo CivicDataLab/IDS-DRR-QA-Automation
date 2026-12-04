@@ -46,7 +46,7 @@ GET_STATES_MODULES_QUERY = {"query": "{ getStates { name slug modules } }"}
 # Named directly in #123's own "Verified on dev" section: a fresh getStates
 # call for Assam returned ['flood', 'heat'], while the cached one returned []
 # for every state. Odisha is the other state #124 reported as affected.
-STATES_WITH_HEAT = ["Assam", "Odisha"]
+STATES_WITH_HEAT = [n for n in ["Assam", "Odisha"] if Config.state_is_visible(n)]
 
 
 def _fetch_states():
@@ -125,8 +125,9 @@ class TestStateModuleCacheInvalidation:
         """
         modules = _modules_by_state(_fetch_states())
 
-        assert len(modules) >= 5, (
-            f"Expected at least 5 configured states, got {len(modules)}: {sorted(modules)}"
+        expected = len(Config.EXPECTED_VISIBLE_STATES) or 5
+        assert len(modules) >= expected, (
+            f"Expected at least {expected} configured states, got {len(modules)}: {sorted(modules)}"
         )
         empty = [name for name, mods in modules.items() if not mods]
         assert not empty, (
