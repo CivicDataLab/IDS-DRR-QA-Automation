@@ -4,45 +4,57 @@ states:
   assam:
     name: Assam
     config_file: assam.yaml
-    total_indicators: 32
+    total_indicators: 35
     sections:
-      hazard: 3
+      hazard: 4
       exposure: 2
-      vulnerability: 21
-      government_response: 6
+      vulnerability: 22
+      government_response: 7
+    modules:
+    - flood
+    - heat
   himachal_pradesh:
     name: Himachal pradesh
     config_file: himachal_pradesh.yaml
-    total_indicators: 32
+    total_indicators: 39
     sections:
       hazard: 6
       exposure: 7
       vulnerability: 19
-      government_response: 0
+      government_response: 7
+    modules:
+    - flood
   odisha:
     name: Odisha
     config_file: odisha.yaml
-    total_indicators: 22
+    total_indicators: 23
     sections:
-      hazard: 9
+      hazard: 10
       exposure: 2
       vulnerability: 8
       government_response: 3
+    modules:
+    - flood
+    - heat
   bihar:
     name: Bihar
     config_file: bihar.yaml
-    total_indicators: 15
+    total_indicators: 16
     sections:
       hazard: 3
       exposure: 2
       vulnerability: 10
-      government_response: 0
+      government_response: 1
+    modules:
+    - flood
   uttar_pradesh:
     name: Uttar pradesh
     config_file: uttar_pradesh.yaml
-    total_indicators: 23
+    total_indicators: 24
     sections:
-      hazard: 2
+      hazard: 3
       exposure: 2
       vulnerability: 10
       government_response: 9
+    modules:
+    - flood
