@@ -88,4 +88,9 @@ sections:
       section: Vulnerability
   government_response:
     name: Government Response
-    indicators: []
+    indicators:
+    - name: 'Flood Tenders : Total Value'
+      key: flood_tenders_total_value
+      position: 1
+      enabled: true
+      section: Government Response

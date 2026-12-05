@@ -15,6 +15,11 @@ sections:
       position: 2
       enabled: true
       section: Hazard
+    - name: Sum of inundation intensities
+      key: sum_of_inundation_intensities
+      position: 3
+      enabled: true
+      section: Hazard
   exposure:
     name: Exposure
     indicators:
