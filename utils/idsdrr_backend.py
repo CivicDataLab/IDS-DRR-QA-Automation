@@ -44,3 +44,36 @@ def states_modules():
     except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
         pytest.fail(f"getStates failed against {GRAPHQL_URL}: {type(exc).__name__}: {exc}")
     return {s["slug"]: list(s.get("modules") or []) for s in states}
+
+
+def gql(query, timeout=60):
+    """POST a read-only GraphQL query; returns the raw response (callers inspect status/errors)."""
+    try:
+        return requests.post(
+            GRAPHQL_URL, json={"query": query}, timeout=timeout, headers=_HEADERS
+        )
+    except requests.RequestException as exc:
+        pytest.fail(f"IDS-DRR backend unreachable: {GRAPHQL_URL} - {type(exc).__name__}: {exc}")
+
+
+def gql_data(query, timeout=60):
+    """Run a query that must succeed; returns the `data` dict."""
+    response = gql(query, timeout)
+    assert response.status_code == 200, f"HTTP {response.status_code}: {response.text[:200]}"
+    body = response.json()
+    assert not body.get("errors"), f"GraphQL errors: {body['errors']}"
+    return body["data"]
+
+
+def latest_period(state_code, module):
+    """Newest data period for a state+module (getDataTimePeriods is sorted newest first)."""
+    rows = gql_data(
+        f'{{ getDataTimePeriods(module: "{module}", stateCode: "{state_code}") {{ value }} }}'
+    )["getDataTimePeriods"]
+    return rows[0]["value"]
+
+
+def state_module_pairs():
+    """[(slug, code, module)] for every state/module the backend advertises."""
+    states = gql_data("{ getStates { slug code modules } }")["getStates"]
+    return [(s["slug"], s["code"], m) for s in states for m in s["modules"]]
