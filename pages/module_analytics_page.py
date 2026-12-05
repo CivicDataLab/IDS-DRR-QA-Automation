@@ -143,11 +143,22 @@ class ModuleAnalyticsPage(BasePage):
 
     def click_district(self, index=3):
         """Click the index-th district polygon (JS dispatch: Leaflet paths are not always hit-testable)."""
-        self.wait_for_map()
+        WebDriverWait(self.driver, Config.LONG_TIMEOUT).until(lambda d: len(self.district_paths()) > index)
         path = self.district_paths()[index]
         self.driver.execute_script(
             "arguments[0].dispatchEvent(new MouseEvent('click', {bubbles: true}))", path
         )
+
+    def open_district_detail(self, index=3, attempts=4):
+        """Click a district until its detail card appears (the map re-renders after an indicator change)."""
+        for _ in range(attempts):
+            self.click_district(index)
+            try:
+                WebDriverWait(self.driver, 3).until(lambda d: " DISTRICT" in self.main_text())
+                return
+            except TimeoutException:
+                continue
+        raise AssertionError("district detail never opened after clicking the map")
 
     def body_text(self):
         return self.driver.find_element(By.TAG_NAME, "body").text
