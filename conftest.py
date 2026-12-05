@@ -240,8 +240,17 @@ def _pending_pr_state(ref):
     return None if merged else f"pending_pr {ref}: not merged yet"
 
 
+HEAVY_UI_FILES = {
+    "test_heat_analytics.py", "test_detail_pane.py", "test_report_share.py",
+    "test_state_hub.py", "test_routing.py", "test_analytics_views.py",
+    "test_mobile_analytics.py", "test_accessibility_views.py", "test_site_pages.py",
+}
+
+
 def pytest_collection_modifyitems(config, items):
     for item in items:
+        if item.path.name in HEAVY_UI_FILES:
+            item.add_marker(pytest.mark.heavy_ui)
         marker = item.get_closest_marker("pending_pr")
         if marker:
             reason = _pending_pr_state(marker.args[0])
