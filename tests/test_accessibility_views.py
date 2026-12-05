@@ -12,7 +12,11 @@ Run:
 import pytest
 
 from config.config import Config
-from tests.test_accessibility import _scan
+from axe_selenium_python import Axe
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+
+from tests.test_accessibility import CRITICAL_IMPACTS, _scan, _wait_for_dom_to_settle
 
 BASE = Config.BASE_URL.rstrip("/")
 DATASET_ID = "3e760ed0-93c2-4010-aadf-f8f1383a41d3"
@@ -47,9 +51,23 @@ PARAMS = [
 ]
 
 
+def _scan_when_loaded(driver, url, marker):
+    """Like _scan, but only once `marker` is in <main>: the dataset body streams in after the
+    header, and CI once scanned the half-rendered page (aria-required-children, 1 node)."""
+    driver.get(url)
+    WebDriverWait(driver, 60).until(lambda d: marker in d.find_element(By.TAG_NAME, "main").text)
+    _wait_for_dom_to_settle(driver)
+    axe = Axe(driver)
+    axe.inject()
+    return [v for v in axe.run()["violations"] if v["impact"] in CRITICAL_IMPACTS]
+
+
 @pytest.mark.accessibility
 @pytest.mark.parametrize("name", PARAMS)
 def test_view_has_no_critical_or_serious_axe_violations(driver, name):
     """The view has no critical/serious axe-core violations"""
-    critical = _scan(driver, f"{BASE}/{PAGES[name]}")
+    if name == "dataset_detail":
+        critical = _scan_when_loaded(driver, f"{BASE}/{PAGES[name]}", "Downloadable Resources")
+    else:
+        critical = _scan(driver, f"{BASE}/{PAGES[name]}")
     assert not critical, f"{name}: {[(v['id'], len(v['nodes'])) for v in critical]}"
