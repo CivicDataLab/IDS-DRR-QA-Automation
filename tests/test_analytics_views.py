@@ -187,3 +187,48 @@ class TestChartView:
             lambda d: d.find_elements(*V.CHART_CANVAS) or d.find_elements(*V.CHART_ERROR)
         )
         assert not driver.find_elements(*V.CHART_ERROR), driver.find_element(*V.CHART_ERROR).text
+
+
+@pytest.mark.analytics
+@pytest.mark.negative
+class TestInvalidQueryParams:
+    @pytest.mark.xfail(strict=True, reason="DRR-UI: unknown ?view= value renders an empty output pane")
+    def test_unknown_view_falls_back_to_a_rendered_view(self, driver, page):
+        """?view=zzz must fall back to a real view (map) rather than leave the pane blank"""
+        page.open_query("assam", "flood", "indicator=risk-score&view=zzz")
+        WebDriverWait(driver, 20).until(lambda d: page.district_paths() or page.table_rows())
+        assert page.district_paths() or page.table_rows()
+
+    @pytest.mark.xfail(strict=True, reason="DRR-UI: unknown ?indicator= slug is shown as the page heading")
+    def test_unknown_indicator_is_not_echoed_as_heading(self, driver, page):
+        """?indicator=bogus must not put the raw slug in the heading (fall back to the composite or 404)"""
+        page.open_query("assam", "flood", "indicator=bogus&view=map")
+        assert page.indicator_heading()[0] != "bogus"
+
+
+@pytest.mark.analytics
+@pytest.mark.multistate
+@pytest.mark.parametrize(
+    "state_key",
+    [
+        "assam", "bihar", "himachal-pradesh", "odisha",
+        pytest.param("uttar-pradesh", marks=pytest.mark.xfail(
+            strict=True, reason="DRR-UI: Uttar Pradesh sidebar lists 'Immediate Measure Flood Tenders' twice")),
+    ],
+)
+class TestSidebarIndicators:
+    def test_flood_sidebar_matches_config_without_duplicates(self, driver, page, state_key):
+        """The served flood sidebar equals the state YAML and lists no indicator twice"""
+        from utils.state_config_loader import get_config_loader
+
+        loader = get_config_loader()
+        key = state_key.replace("-", "_")
+        page.open(state_key, "flood", "risk-score")
+        served = {k: v for k, v in page.sidebar_indicators().items() if k != "root"}
+        for section, names in served.items():
+            assert len(names) == len(set(names)), f"{state_key}/{section} repeats an indicator: {names}"
+        expected = {
+            data["name"]: [i["name"] for i in data["indicators"]]
+            for data in loader.get_sections(key).values()
+        }
+        assert served == expected
