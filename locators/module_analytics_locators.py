@@ -41,7 +41,9 @@ class AnalyticsViewLocators:
     TABLE_HEADERS = (By.CSS_SELECTOR, "main table th")
     TABLE_HEADER_BUTTONS = (By.CSS_SELECTOR, "main table th button")
     TABLE_ROWS = (By.CSS_SELECTOR, "main table tbody tr")
-    TABLE_PAGE_INDICATOR = (By.XPATH, "//main//*[starts-with(normalize-space(),'Page ') and contains(.,' of ')]")
+    TABLE_PAGE_INDICATOR = (
+        By.XPATH, "//main//*[not(*) and starts-with(normalize-space(),'Page ') and contains(.,' of ')]"
+    )
     NEXT_PAGE = (By.XPATH, "//main//button[normalize-space()='Next Page']")
     PREVIOUS_PAGE = (By.XPATH, "//main//button[normalize-space()='Previous Page']")
     FIRST_PAGE = (By.XPATH, "//main//button[normalize-space()='First Page']")
@@ -53,6 +55,10 @@ class AnalyticsViewLocators:
     CHART_ERROR = (By.XPATH, "//main//*[starts-with(normalize-space(),'Error')]")
 
     DISTRICT_SELECT = (By.NAME, "district-select")
+    DISTRICT_OPTIONS = (By.CSS_SELECTOR, "select[name='district-select'] option")
+    SCALE_LINE = (By.CSS_SELECTOR, ".leaflet-control-scale-line")
+    ZOOM_IN = (By.CSS_SELECTOR, ".leaflet-control-zoom-in")
+    MAP_TOOLTIP_TEXT = (By.CSS_SELECTOR, ".leaflet-popup, .leaflet-tooltip")
     MONTH_PICKER = (By.XPATH, "//button[@aria-label='Calendar']")
 
 
