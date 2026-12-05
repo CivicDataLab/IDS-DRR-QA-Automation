@@ -42,10 +42,21 @@ KNOWN = {
     "privacy": "color-contrast on the privacy policy",
     "not_found": "color-contrast on the 404 page",
 }
+# Reproduced with axe-core 3.1.1 (axe-selenium-python 2.1.6, as CI installs): aria-required-children on
+# button.bhashini-dropdown-btn (role=combobox, aria-haspopup=listbox, no listbox child) - the Bhashini
+# language widget. axe 4.x (axe-selenium-python 3.x) does not flag it, so this xfail is CI-axe specific.
+
 PARAMS = [
     pytest.param(
         name,
-        marks=pytest.mark.xfail(strict=True, reason=f"DRR-UI: axe {KNOWN[name]}") if name in KNOWN else (),
+        marks=(
+            pytest.mark.xfail(
+                strict=True,
+                reason="DRR-UI: dataset detail page violates aria-required-children (axe)",
+            )
+            if name == "dataset_detail"
+            else pytest.mark.xfail(strict=True, reason=f"DRR-UI: axe {KNOWN[name]}") if name in KNOWN else ()
+        ),
     )
     for name in PAGES
 ]
