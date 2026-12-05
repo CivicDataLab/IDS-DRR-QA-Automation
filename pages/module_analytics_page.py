@@ -138,7 +138,7 @@ class ModuleAnalyticsPage(BasePage):
         return self.driver.find_elements(*AnalyticsViewLocators.MAP_DISTRICT_PATHS)
 
     def wait_for_map(self):
-        WebDriverWait(self.driver, Config.LONG_TIMEOUT).until(lambda d: len(self.district_paths()) > 0)
+        WebDriverWait(self.driver, Config.LONG_TIMEOUT + 10).until(lambda d: len(self.district_paths()) > 0)
         return len(self.district_paths())
 
     def click_district(self, index=3):
@@ -159,6 +159,58 @@ class ModuleAnalyticsPage(BasePage):
             except TimeoutException:
                 continue
         raise AssertionError("district detail never opened after clicking the map")
+
+    def district_names(self):
+        """District names offered by the dropdown (placeholder excluded), once it has loaded."""
+        WebDriverWait(self.driver, Config.LONG_TIMEOUT + 10).until(
+            lambda d: any(o.get_attribute("value") for o in d.find_elements(*AnalyticsViewLocators.DISTRICT_OPTIONS))
+        )
+        return [
+            o.text.strip()
+            for o in self.driver.find_elements(*AnalyticsViewLocators.DISTRICT_OPTIONS)
+            if o.get_attribute("value")
+        ]
+
+    def hover_district(self, index=4):
+        """Fire Leaflet's mouseover on a polygon and return the tooltip text."""
+        WebDriverWait(self.driver, Config.LONG_TIMEOUT).until(lambda d: len(self.district_paths()) > index)
+        for _ in range(4):
+            self.driver.execute_script(
+                "arguments[0].dispatchEvent(new MouseEvent('mouseover', {bubbles: true}))",
+                self.district_paths()[index],
+            )
+            try:
+                return WebDriverWait(self.driver, 3).until(
+                    lambda d: next(
+                        (e.text for e in d.find_elements(*AnalyticsViewLocators.MAP_TOOLTIP_TEXT) if e.text.strip()),
+                        None,
+                    )
+                )
+            except TimeoutException:
+                continue  # Leaflet binds its handlers a moment after the polygons appear
+        raise AssertionError("hovering a district showed no tooltip")
+
+    def state_extent(self):
+        """Width of all district polygons as a fraction of the map container (0..n)."""
+        return self.driver.execute_script(
+            "const ps=[...document.querySelectorAll('path.leaflet-interactive')];"
+            "let l=1e9,r=-1e9;"
+            "ps.forEach(p=>{const q=p.getBoundingClientRect();l=Math.min(l,q.left);r=Math.max(r,q.right)});"
+            "return (r-l)/document.querySelector('.leaflet-container').getBoundingClientRect().width"
+        )
+
+    def settled_extent(self, wait=2.0):
+        """state_extent() once the fit-to-bounds animation has stopped changing it."""
+        import time
+
+        last = None
+        for _ in range(10):
+            current = round(self.state_extent(), 2)
+            if current == last:
+                return current
+            last = current
+            time.sleep(wait / 4)
+        return last
 
     def body_text(self):
         return self.driver.find_element(By.TAG_NAME, "body").text
