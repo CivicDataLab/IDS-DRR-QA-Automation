@@ -40,14 +40,19 @@ sections:
       position: 7
       enabled: true
       section: Hazard
+    - name: Sum of inundation intensities
+      key: sum_of_inundation_intensities
+      position: 8
+      enabled: true
+      section: Hazard
     - name: Mean slope
       key: mean_slope
-      position: 8
+      position: 9
       enabled: true
       section: Hazard
     - name: Drainage density
       key: drainage_density
-      position: 9
+      position: 10
       enabled: true
       section: Hazard
   exposure:
@@ -124,3 +129,79 @@ sections:
       position: 3
       enabled: true
       section: Government Response
+modules:
+  heat:
+    root_indicator: heat-risk-score
+    sections:
+      hazard:
+        name: Hazard
+        indicators:
+        - name: Extreme Heat Days
+          key: extreme_heat_days
+          position: 1
+          enabled: true
+          section: Hazard
+        - name: Land Surface Temperature
+          key: land_surface_temperature
+          position: 2
+          enabled: true
+          section: Hazard
+      exposure:
+        name: Exposure
+        indicators:
+        - name: Population
+          key: population
+          position: 1
+          enabled: true
+          section: Exposure
+      vulnerability:
+        name: Vulnerability
+        indicators:
+        - name: Number of Health Centres
+          key: number_of_health_centres
+          position: 1
+          enabled: true
+          section: Vulnerability
+        - name: Average availablity of domestic electricity
+          key: average_availablity_of_domestic_electricity
+          position: 2
+          enabled: true
+          section: Vulnerability
+        - name: Percentage of households with piped water connection
+          key: percentage_of_households_with_piped_water_connection
+          position: 3
+          enabled: true
+          section: Vulnerability
+        - name: Percentage of households without sanitation facilities
+          key: percentage_of_households_without_sanitation_facilities
+          position: 4
+          enabled: true
+          section: Vulnerability
+        - name: Elderly population
+          key: elderly_population
+          position: 5
+          enabled: true
+          section: Vulnerability
+        - name: Children population
+          key: children_population
+          position: 6
+          enabled: true
+          section: Vulnerability
+        - name: Worker percentage affected due to heat waves
+          key: worker_percentage_affected_due_to_heat_waves
+          position: 7
+          enabled: true
+          section: Vulnerability
+        - name: Percentage of Population with NCDs
+          key: percentage_of_population_with_ncds
+          position: 8
+          enabled: true
+          section: Vulnerability
+      government_response:
+        name: Government Response
+        indicators:
+        - name: 'Total Value : Heat Tenders'
+          key: total_value_heat_tenders
+          position: 1
+          enabled: true
+          section: Government Response

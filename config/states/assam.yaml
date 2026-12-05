@@ -10,14 +10,19 @@ sections:
       position: 1
       enabled: true
       section: Hazard
+    - name: Percentage Area Inundated
+      key: percentage_area_inundated
+      position: 2
+      enabled: true
+      section: Hazard
     - name: Sum of inundation intensities
       key: sum_of_inundation_intensities
-      position: 2
+      position: 3
       enabled: true
       section: Hazard
     - name: Mean Elevation
       key: mean_elevation
-      position: 3
+      position: 4
       enabled: true
       section: Hazard
   exposure:
@@ -96,49 +101,54 @@ sections:
       position: 12
       enabled: true
       section: Vulnerability
+    - name: Number of animals affected
+      key: number_of_animals_affected
+      position: 13
+      enabled: true
+      section: Vulnerability
     - name: Total Population Affected
       key: total_population_affected
-      position: 13
+      position: 14
       enabled: true
       section: Vulnerability
     - name: Human Lives Lost
       key: human_lives_lost
-      position: 14
+      position: 15
       enabled: true
       section: Vulnerability
     - name: Total Crop Area Affected
       key: total_crop_area_affected
-      position: 15
+      position: 16
       enabled: true
       section: Vulnerability
     - name: Total Number of Embankments Affected
       key: total_number_of_embankments_affected
-      position: 16
+      position: 17
       enabled: true
       section: Vulnerability
     - name: Total Number of Roads Damaged
       key: total_number_of_roads_damaged
-      position: 17
+      position: 18
       enabled: true
       section: Vulnerability
     - name: Number of Bridges damaged
       key: number_of_bridges_damaged
-      position: 18
+      position: 19
       enabled: true
       section: Vulnerability
     - name: Number of embankments breached
       key: number_of_embankments_breached
-      position: 19
+      position: 20
       enabled: true
       section: Vulnerability
     - name: Number of Relief camps
       key: number_of_relief_camps
-      position: 20
+      position: 21
       enabled: true
       section: Vulnerability
     - name: Total Infrastructure Damage
       key: total_infrastructure_damage
-      position: 21
+      position: 22
       enabled: true
       section: Vulnerability
   government_response:
@@ -176,3 +186,84 @@ sections:
       position: 6
       enabled: true
       section: Government Response
+    - name: 'Total Value Erosion related tenders : Total Value'
+      key: total_value_erosion_related_tenders_total_value
+      position: 7
+      enabled: true
+      section: Government Response
+modules:
+  heat:
+    root_indicator: heat-risk-score
+    sections:
+      hazard:
+        name: Hazard
+        indicators:
+        - name: Extreme Heat Days
+          key: extreme_heat_days
+          position: 1
+          enabled: true
+          section: Hazard
+        - name: Land Surface Temperature
+          key: land_surface_temperature
+          position: 2
+          enabled: true
+          section: Hazard
+      exposure:
+        name: Exposure
+        indicators:
+        - name: Population
+          key: population
+          position: 1
+          enabled: true
+          section: Exposure
+      vulnerability:
+        name: Vulnerability
+        indicators:
+        - name: Number of Health Centres
+          key: number_of_health_centres
+          position: 1
+          enabled: true
+          section: Vulnerability
+        - name: Average availablity of domestic electricity
+          key: average_availablity_of_domestic_electricity
+          position: 2
+          enabled: true
+          section: Vulnerability
+        - name: Percentage of households with piped water connection
+          key: percentage_of_households_with_piped_water_connection
+          position: 3
+          enabled: true
+          section: Vulnerability
+        - name: Percentage of households without sanitation facilities
+          key: percentage_of_households_without_sanitation_facilities
+          position: 4
+          enabled: true
+          section: Vulnerability
+        - name: Elderly population
+          key: elderly_population
+          position: 5
+          enabled: true
+          section: Vulnerability
+        - name: Children population
+          key: children_population
+          position: 6
+          enabled: true
+          section: Vulnerability
+        - name: Worker percentage affected due to heat waves
+          key: worker_percentage_affected_due_to_heat_waves
+          position: 7
+          enabled: true
+          section: Vulnerability
+        - name: Percentage of Population with NCDs
+          key: percentage_of_population_with_ncds
+          position: 8
+          enabled: true
+          section: Vulnerability
+      government_response:
+        name: Government Response
+        indicators:
+        - name: 'Total Value : Heat Tenders'
+          key: total_value_heat_tenders
+          position: 1
+          enabled: true
+          section: Government Response

@@ -135,6 +135,22 @@ class StateConfigLoader:
 
         return state_config.get("sections", {})
 
+    def get_module_sections(self, state_key: str, module: str) -> Dict:
+        """Sections for a non-flood module (e.g. heat); flood lives in the top-level sections."""
+        if module == "flood":
+            return self.get_sections(state_key)
+        state_config = self.get_state_config(state_key) or {}
+        return state_config.get("modules", {}).get(module, {}).get("sections", {})
+
+    def get_states_with_module(self, module: str) -> List[str]:
+        """State keys whose config declares the module (flood is implicit for every state)."""
+        if module == "flood":
+            return self.get_all_states()
+        return [
+            key for key in self.get_all_states()
+            if module in self.get_state_config(key).get("modules", {})
+        ]
+
     def get_test_parameters(self, states: List[str] = None, sections: List[str] = None):
         """
         Generate test parameters for pytest parametrize
