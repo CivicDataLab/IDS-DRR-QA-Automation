@@ -408,3 +408,26 @@ def test_shared_slugs_with_heat_module_match_heat_source(state):
 @pytest.mark.parametrize("state", cases(["assam", "odisha"], {"assam": "heat raster has a period with no data"}))
 def test_heat_rasters_match_heat_periods(state):
     assert d.source_rasters(state) == set(d.served_periods(code(state), "heat"))
+
+
+# ---------------------------------------------------------------- cards
+
+def test_hp_sdrf_tender_value_matches_source_for_shimla_and_its_tehsils():
+    """ids-drr-india-plugin#15: HP 'Flood Tenders Under SDRF: Total value', Shimla district and its revenue circles (tehsils)."""
+    src = d.source_slug_by_period("himachal_pradesh", "flood", "sdrf-tenders-awarded-value")
+    shimla = "02-033"
+    nonzero = sorted(p for p, rows in src.items() if rows.get(shimla))
+    periods = ["2023_08", *nonzero[-2:]]
+    bad, checked = [], 0
+    for p in periods:
+        got = d.served_geo_values("02", "flood", "sdrf-tenders-awarded-value", p)
+        assert shimla in got, (p, list(got)[:5])
+        got.update(d.served_geo_values(shimla, "flood", "sdrf-tenders-awarded-value", p, "TEHSIL"))
+        for c, v in got.items():
+            if c.startswith(shimla):
+                exp = src[p].get(c)
+                checked += 1
+                if (exp is None) != (v is None) or (exp is not None and abs(exp - v) > 1e-6 * max(1.0, abs(exp))):
+                    bad.append((p, c, exp, v))
+    assert checked > len(periods)
+    assert not bad, bad[:5]
