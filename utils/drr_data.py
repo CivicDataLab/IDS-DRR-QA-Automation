@@ -222,3 +222,20 @@ def served_latest_values(code, module):
     with ThreadPoolExecutor(4) as ex:
         vals = list(ex.map(lambda s: served_values(code, module, s, latest), slugs))
     return dict(zip(slugs, vals))
+
+
+@cache
+def source_slug_by_period(key, module, slug):
+    """{period: {object-id: float|None}} for one indicator at every geography level."""
+    out = defaultdict(dict)
+    for r in csv.DictReader(io.StringIO(source_text(module_config(key, module)["data"]))):
+        out[r["timeperiod"]][r["object-id"]] = num(r.get(slug))
+    return out
+
+
+def served_geo_values(code, module, slug, period, child_type=None):
+    """{district-code or child code: float|None} from districtViewData rows; code may be a district with child_type."""
+    ty = ',type:"%s"' % child_type if child_type else ""
+    q = '{ districtViewData(indcFilter:{slug:"%s",module:"%s"}, dataFilter:{dataPeriod:"%s"}, geoFilter:{code:["%s"]%s}) }'
+    rows = (gql(q % (slug, module, period, code, ty)).get("data") or {}).get("districtViewData") or []
+    return {(r.get("tehsil-code") or r.get("revenue-circle-code") or r["district-code"]): num((r.get(slug) or {}).get("value")) for r in rows}
