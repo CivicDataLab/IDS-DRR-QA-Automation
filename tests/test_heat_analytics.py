@@ -109,7 +109,6 @@ class TestHeatDashboard:
         assert "Coming soon" in button.text
         assert button.get_attribute("disabled") is not None or button.get_attribute("aria-disabled") == "true"
 
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: heat about pane says 'Overall Flood Risk is calculated using'")
     def test_about_pane_does_not_talk_about_flood(self, driver, page, state_key):
         """The 'Know your risk indicators' pane on a heat dashboard must not mention flood risk"""
         page.open(_slug(state_key), "heat", ROOT)
