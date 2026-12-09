@@ -14,7 +14,7 @@ on:
       target_env:
         description: "Environment to time against; use the one CI usually runs."
         type: choice
-        options: [dev, prod, staging]
+        options: [dev, preview, prod, staging]
         default: dev
 
 permissions:

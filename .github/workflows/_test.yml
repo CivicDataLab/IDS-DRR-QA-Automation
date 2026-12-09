@@ -16,7 +16,7 @@ on:
         type: number
         default: 4
       target_env:
-        description: Target environment (dev, staging, prod). Picks URL.
+        description: Target environment (dev, preview, staging, prod). Picks URL.
         type: string
         default: dev
       test_path:
@@ -75,6 +75,11 @@ jobs:
           TARGET_ENV: ${{ inputs.target_env }}
           PROD_VISIBLE_STATES: ${{ vars.PROD_VISIBLE_STATES }}
           PROD_BACKEND_GRAPHQL_URL: ${{ vars.PROD_BACKEND_GRAPHQL_URL }}
+          PROD_URL: ${{ vars.PROD_URL }}
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
+          PREVIEW_BACKEND_GRAPHQL_URL: ${{ vars.PREVIEW_BACKEND_GRAPHQL_URL }}
+          PREVIEW_BASIC_AUTH_USER: ${{ secrets.PREVIEW_BASIC_AUTH_USER }}
+          PREVIEW_BASIC_AUTH_PASS: ${{ secrets.PREVIEW_BASIC_AUTH_PASS }}
           URL: ${{ secrets.URL }}
           DEV_URL: ${{ secrets.DEV_URL }}
           STAGING_URL: ${{ secrets.STAGING_URL }}
@@ -95,11 +100,17 @@ jobs:
 
           case "$TARGET_ENV" in
             prod)
-              export TEST_URL="${URL}"
+              export TEST_URL="${PROD_URL:-$URL}"
               # Prod advertises only released states; every state-parametrized test
               # and the visibility checks follow this list (repo var, default Assam).
-              export EXPECTED_VISIBLE_STATES="${PROD_VISIBLE_STATES:-assam}"
-              export IDS_DRR_BACKEND_GRAPHQL_URL="${PROD_BACKEND_GRAPHQL_URL:-https://drr.backend.open-contracting.in/graphql}"
+              export EXPECTED_VISIBLE_STATES="${PROD_VISIBLE_STATES:-assam,himachal-pradesh,bihar,uttar-pradesh}"
+              export IDS_DRR_BACKEND_GRAPHQL_URL="${PROD_BACKEND_GRAPHQL_URL:-https://api.drr.civicdataspace.in/graphql}"
+              ;;
+            preview)
+              # Password-protected frontend: the suite attaches basic auth to this host only (utils/basic_auth.py).
+              export TEST_URL="${PREVIEW_URL:?PREVIEW_URL var not set}"
+              export IDS_DRR_BACKEND_GRAPHQL_URL="${PREVIEW_BACKEND_GRAPHQL_URL:?PREVIEW_BACKEND_GRAPHQL_URL var not set}"
+              export HOME_URL_USERNAME="${PREVIEW_BASIC_AUTH_USER:?}" HOME_URL_PASSWORD="${PREVIEW_BASIC_AUTH_PASS:?}"
               ;;
             staging) export TEST_URL="${STAGING_URL:-$URL}" ;;
             dev|*)   export TEST_URL="${DEV_URL:-$URL}" ;;

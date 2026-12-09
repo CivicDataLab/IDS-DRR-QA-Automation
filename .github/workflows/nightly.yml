@@ -8,7 +8,7 @@ on:
       target_env:
         description: Target environment
         type: choice
-        options: [dev, staging, prod]
+        options: [dev, preview, staging, prod]
         default: dev
 
 concurrency:
