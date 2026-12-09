@@ -16,10 +16,15 @@ class Config:
 
     # URLs
     # Support both production and development URLs
-    # DEV_URL takes precedence if set, otherwise falls back to URL
-    BASE_URL = os.getenv('DEV_URL') or os.getenv('URL', '')
+    # TEST_URL (picked per target by the workflow) wins; then DEV_URL, then URL.
+    # Before 2026-12 the workflow computed TEST_URL but nothing read it, so every
+    # target (prod included) ran against the DEV_URL secret.
+    BASE_URL = os.getenv('TEST_URL') or os.getenv('DEV_URL') or os.getenv('URL', '')
     HOME_URL_4 = os.getenv('HOME_URL_4', '')
     MEDIUM_URL = os.getenv('MEDIUM_URL', '')
+
+    # Target environment name (dev | preview | prod); the workflow exports it.
+    TARGET_ENV = os.getenv('TARGET_ENV', 'dev').lower()
 
     # Environment indicator
     ENVIRONMENT = 'development' if os.getenv('DEV_URL') else 'production'
