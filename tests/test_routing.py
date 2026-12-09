@@ -96,7 +96,6 @@ class TestUnknownRoutes:
         """/en/<unknown state> must be a real 404 (it renders the 404 page with status 200)"""
         assert fetch_text("en/atlantis").status_code == 404
 
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: unknown state hub is indexable (no noindex)")
     def test_unknown_state_hub_is_not_indexable(self):
         """The not-found view for an unknown state must carry noindex like other 404s"""
         r = fetch_text("en/atlantis")
