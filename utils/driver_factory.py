@@ -63,6 +63,9 @@ class DriverFactory:
         driver.set_page_load_timeout(Config.PAGE_LOAD_TIMEOUT)
         driver.implicitly_wait(Config.IMPLICIT_WAIT)
 
+        from utils.basic_auth import prime_driver
+        prime_driver(driver)
+
         return driver
 
     @staticmethod

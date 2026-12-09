@@ -11,6 +11,8 @@ import logging
 
 # Suppress verbose logging from selenium and urllib3
 logging.getLogger('selenium').setLevel(logging.WARNING)
+from utils.basic_auth import install_requests_auth
+install_requests_auth()
 logging.getLogger('urllib3').setLevel(logging.WARNING)
 
 
