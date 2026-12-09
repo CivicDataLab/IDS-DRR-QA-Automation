@@ -2,7 +2,8 @@
 
 Only the frontend host in BASE_URL is protected (the preview API is open), so
 credentials are attached to that host only and never leak to other origins.
-Inactive unless HOME_URL_USERNAME is set.
+Active only for TARGET_ENV=preview (HOME_URL_USERNAME/PASSWORD exist as repo secrets and
+are exported for every target, so the credential alone must not switch this on).
 """
 from urllib.parse import quote, urlsplit
 
@@ -18,7 +19,7 @@ def _host():
 
 
 def enabled():
-    return bool(Config.USERNAME and Config.BASE_URL)
+    return Config.TARGET_ENV == "preview" and bool(Config.USERNAME and Config.BASE_URL)
 
 
 def install_requests_auth():

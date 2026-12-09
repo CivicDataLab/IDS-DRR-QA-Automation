@@ -64,7 +64,7 @@ jobs:
       contains(fromJSON('["prod","staging","main"]'), github.event.client_payload.environment)
     uses: ./.github/workflows/_test.yml
     with:
-      markers: ""
+      markers: "not load"   # load probes hammer the host; never aimed at prod
       shards: "[1,2,3,4,5,6,7,8]"
       workers: 2
       target_env: prod

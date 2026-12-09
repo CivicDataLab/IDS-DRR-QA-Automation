@@ -106,14 +106,16 @@ jobs:
               export EXPECTED_VISIBLE_STATES="${PROD_VISIBLE_STATES:-assam,himachal-pradesh,bihar,uttar-pradesh}"
               export IDS_DRR_BACKEND_GRAPHQL_URL="${PROD_BACKEND_GRAPHQL_URL:-https://api.drr.civicdataspace.in/graphql}"
               ;;
-            preview)
+            preview|dev)
+              # Until dev.drr exists, `dev` is the preview stack (the old drr-dev host will redirect to prod).
+              export TARGET_ENV=preview
               # Password-protected frontend: the suite attaches basic auth to this host only (utils/basic_auth.py).
               export TEST_URL="${PREVIEW_URL:?PREVIEW_URL var not set}"
               export IDS_DRR_BACKEND_GRAPHQL_URL="${PREVIEW_BACKEND_GRAPHQL_URL:?PREVIEW_BACKEND_GRAPHQL_URL var not set}"
               export HOME_URL_USERNAME="${PREVIEW_BASIC_AUTH_USER:?}" HOME_URL_PASSWORD="${PREVIEW_BASIC_AUTH_PASS:?}"
               ;;
             staging) export TEST_URL="${STAGING_URL:-$URL}" ;;
-            dev|*)   export TEST_URL="${DEV_URL:-$URL}" ;;
+            *)       export TEST_URL="${DEV_URL:-$URL}" ;;
           esac
           echo "Target: $TARGET_ENV → $TEST_URL"
 
