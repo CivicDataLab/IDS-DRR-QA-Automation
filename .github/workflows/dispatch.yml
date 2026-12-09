@@ -11,7 +11,7 @@ on:
       target_env:
         description: Target environment
         type: choice
-        options: [dev, staging, prod]
+        options: [dev, preview, staging, prod]
         default: dev
   repository_dispatch:
     types: [frontend-deployed, backend-deployed]
@@ -42,18 +42,18 @@ jobs:
 
   # ─── repository_dispatch routing ─────────────────────────────────────────
 
-  # Dev deployment → smoke only
+  # Dev / preview deployment → smoke only
   on-dev-deploy:
-    name: Dev deploy → smoke
+    name: Dev/preview deploy → smoke
     if: |
       github.event_name == 'repository_dispatch' &&
-      github.event.client_payload.environment == 'dev'
+      contains(fromJSON('["dev","preview"]'), github.event.client_payload.environment)
     uses: ./.github/workflows/_test.yml
     with:
       markers: smoke
       shards: "[1]"
       workers: 4
-      target_env: dev
+      target_env: ${{ github.event.client_payload.environment }}
     secrets: inherit
 
   # Prod/staging deployment → full regression
