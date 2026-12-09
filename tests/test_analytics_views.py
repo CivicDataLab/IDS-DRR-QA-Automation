@@ -192,7 +192,6 @@ class TestChartView:
 @pytest.mark.analytics
 @pytest.mark.negative
 class TestInvalidQueryParams:
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: unknown ?view= value renders an empty output pane")
     def test_unknown_view_falls_back_to_a_rendered_view(self, driver, page):
         """?view=zzz must fall back to a real view (map) rather than leave the pane blank"""
         page.open_query("assam", "flood", "indicator=risk-score&view=zzz")
