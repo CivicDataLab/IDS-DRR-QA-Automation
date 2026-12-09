@@ -92,7 +92,6 @@ class TestUnknownRoutes:
         """A path that matches nothing returns HTTP 404"""
         assert fetch_text("en/this/does/not/exist").status_code == 404
 
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: unknown state hub returns HTTP 200 instead of 404")
     def test_unknown_state_hub_is_404(self):
         """/en/<unknown state> must be a real 404 (it renders the 404 page with status 200)"""
         assert fetch_text("en/atlantis").status_code == 404
