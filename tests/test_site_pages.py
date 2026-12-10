@@ -6,6 +6,7 @@ Run:
     pytest tests/test_site_pages.py -v
 """
 
+import html
 import re
 from urllib.parse import urlparse
 
@@ -148,7 +149,9 @@ class TestRobotsAndSitemap:
         assert re.match(r"(?i)sitemap:\s*https?://", line), line
 
     def _locs(self):
-        return re.findall(r"<loc>([^<]+)</loc>", fetch_text("sitemap.xml").text)
+        # IDS-DRR-Frontend#569 made sitemap.ts XML-escape "&" as "&amp;" (valid
+        # XML requires it). <loc> text must be entity-decoded before use as a URL.
+        return [html.unescape(l) for l in re.findall(r"<loc>([^<]+)</loc>", fetch_text("sitemap.xml").text)]
 
     def test_sitemap_lists_hub_and_views_for_every_backend_module(self):
         """sitemap.xml has each state hub and each module's analytics views (no chart for heat)"""
@@ -178,7 +181,6 @@ class TestRobotsAndSitemap:
         relative = [l for l in self._locs() if not l.startswith(("http://", "https://"))]
         assert not relative, relative[:3]
 
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: sitemap.xml omits /glossary")
     def test_sitemap_lists_glossary(self):
         """The public glossary page is in the sitemap like about-us and privacy-policy"""
         assert any(l.rstrip("/").endswith("/glossary") for l in self._locs())
