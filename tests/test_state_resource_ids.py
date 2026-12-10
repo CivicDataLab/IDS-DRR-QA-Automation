@@ -36,6 +36,7 @@ Run:
     pytest tests/test_state_resource_ids.py -v -m smoke
 """
 
+import os
 import re
 from unittest.mock import patch
 
@@ -129,6 +130,11 @@ class TestStateResourceIdResolution:
             f"{state_name} resource_id is not a well-formed UUID: {resource_id!r}"
         )
 
+    @pytest.mark.xfail(
+        os.getenv("TARGET_ENV") == "prod",
+        strict=True,
+        reason="Prod: Bihar and Uttar Pradesh have no DataSpace resource yet, so they share the placeholder resource_id",
+    )
     def test_all_configured_states_resolve_distinct_resource_ids(self):
         """
         Sanity check on the settings.py loop itself: it must run for every
