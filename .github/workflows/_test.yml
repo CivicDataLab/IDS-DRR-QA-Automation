@@ -109,6 +109,8 @@ jobs:
             preview|dev)
               # Until dev.drr exists, `dev` is the preview stack (the old drr-dev host will redirect to prod).
               export TARGET_ENV=preview
+              # Preview is built from the plugin's staging branch; compare against that, not main.
+              export DRR_SOURCE_BRANCH=staging
               # Password-protected frontend: the suite attaches basic auth to this host only (utils/basic_auth.py).
               export TEST_URL="${PREVIEW_URL:?PREVIEW_URL var not set}"
               export IDS_DRR_BACKEND_GRAPHQL_URL="${PREVIEW_BACKEND_GRAPHQL_URL:?PREVIEW_BACKEND_GRAPHQL_URL var not set}"

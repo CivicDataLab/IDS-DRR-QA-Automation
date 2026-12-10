@@ -164,7 +164,11 @@ def served_states():
 
 
 def served_state(key):
-    return next(s for s in served_states() if s["slug"] == key.replace("_", "-"))
+    """The served state, or skip: a hidden state (prod VISIBLE_STATES) has nothing to compare."""
+    found = next((s for s in served_states() if s["slug"] == key.replace("_", "-")), None)
+    if found is None:
+        pytest.skip(f"{key} is not served on this environment")
+    return found
 
 
 @cache
