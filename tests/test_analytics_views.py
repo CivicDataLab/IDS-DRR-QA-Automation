@@ -10,6 +10,7 @@ import re
 from datetime import datetime, timezone
 
 import pytest
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -199,11 +200,18 @@ class TestInvalidQueryParams:
         WebDriverWait(driver, 20).until(lambda d: page.district_paths() or page.table_rows())
         assert page.district_paths() or page.table_rows()
 
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: unknown ?indicator= slug is shown as the page heading")
     def test_unknown_indicator_is_not_echoed_as_heading(self, driver, page):
-        """?indicator=bogus must not put the raw slug in the heading (fall back to the composite or 404)"""
+        """?indicator=bogus must not stay as the heading (IDS-DRR-Frontend#555).
+
+        The page renders the raw slug for ~300ms, then rewrites the URL to the
+        composite indicator; wait for that instead of reading the first frame.
+        """
         page.open_query("assam", "flood", "indicator=bogus&view=map")
-        assert page.indicator_heading()[0] != "bogus"
+        try:
+            WebDriverWait(driver, 10).until(lambda d: page.indicator_heading()[0] != "bogus")
+        except TimeoutException:
+            pass
+        assert page.indicator_heading()[0] != "bogus", "unknown ?indicator= slug is still the heading after 10s"
 
 
 @pytest.mark.analytics
