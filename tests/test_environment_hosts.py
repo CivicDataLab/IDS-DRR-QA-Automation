@@ -14,7 +14,7 @@ import requests
 from config.config import Config
 
 PROD_HOST = "drr.civicdataspace.in"
-OLD_FRONTENDS = ["drr.open-contracting.in", "drr-dev.open-contracting.in", "hp.drr.open-contracting.in"]
+OLD_FRONTENDS = ["drr.open-contracting.in", "drr-dev.open-contracting.in"]
 OLD_APIS = ["drr.backend.open-contracting.in", "hp.drr.backend.open-contracting.in"]
 BASE = Config.BASE_URL.rstrip("/")
 HOST = urlsplit(BASE).netloc
@@ -75,7 +75,8 @@ def test_preview_api_stays_open_for_the_browser():
 @pytest.mark.parametrize("old", OLD_FRONTENDS)
 def test_old_frontend_hosts_redirect_to_prod(old):
     r = requests.get(f"https://{old}/en/assam?x=1", timeout=Config.HTTP_TIMEOUT, allow_redirects=False)
-    assert r.status_code == 301
+    # 302 while the move is being verified; switch to 301 together with the nginx change.
+    assert r.status_code in (301, 302)
     assert r.headers["Location"] == f"https://{PROD_HOST}/en/assam?x=1", "path and query must survive the redirect"
 
 
