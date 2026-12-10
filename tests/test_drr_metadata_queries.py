@@ -200,10 +200,6 @@ class TestIndicators:
         tree = {n["slug"] for r in roots for n, _ in _walk(r)}
         assert listed == tree
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="DRR-API: indicators(indcFilter: {module}) without a slug returns [] instead of that module's indicators",
-    )
     def test_module_only_filter_returns_module_indicators(self):
         rows = self._list('(indcFilter: {module: "heat"})')
         assert rows and {r["module"] for r in rows} == {"heat"}

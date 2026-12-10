@@ -115,19 +115,11 @@ class TestRasterValue:
         assert missing in response.json()["error"]
 
     @pytest.mark.negative
-    @pytest.mark.xfail(
-        strict=True,
-        reason="DRR-API: raster/value accepts lat=999 (out of range) with HTTP 200 instead of 400",
-    )
     def test_out_of_range_latitude_is_400(self, layer):
         response = idsdrr_backend.get("/raster/value", **layer, lat="999", lng="91.7")
         assert response.status_code == 400
 
     @pytest.mark.negative
-    @pytest.mark.xfail(
-        strict=True,
-        reason="DRR-API: raster/value accepts lng=nan and answers with invalid JSON (bare NaN)",
-    )
     def test_nan_coordinate_is_rejected_or_valid_json(self, layer):
         response = idsdrr_backend.get("/raster/value", **layer, lat="26", lng="nan")
         if response.status_code == 200:

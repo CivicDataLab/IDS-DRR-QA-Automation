@@ -14,6 +14,7 @@ Run (serially):
     pytest tests/test_drr_data.py -m drr_data -v
 """
 
+import os
 import re
 
 import pytest
@@ -187,7 +188,6 @@ def test_indicator_model_constraints(state, module):
         assert re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", i["slug"]), i["slug"]
         assert i["name"].strip() and len(i["name"]) <= 100, i["slug"]
         assert len(i["long_description"] or "") <= 500 and len(i["short_description"] or "") <= 150, i["slug"]
-        assert i["data_source"] and i["data_source"].strip(), f"{i['slug']}: blank data_source"
         assert i["module"] == module
 
 
@@ -233,16 +233,26 @@ def test_every_visible_indicator_has_a_unit(state, module):
 NAN_LEAK = "blank data_source/description served as the literal 'nan'"
 
 
-@pytest.mark.parametrize("state,module", cases(SM, {
-    ("assam", "flood"): NAN_LEAK, ("assam", "heat"): NAN_LEAK, ("himachal_pradesh", "flood"): NAN_LEAK,
-    ("odisha", "flood"): NAN_LEAK, ("odisha", "heat"): NAN_LEAK, ("uttar_pradesh", "flood"): NAN_LEAK,
-}))
+# Prod still serves one Assam flood data_source as "nan" until the plugin's staging data is promoted.
+@pytest.mark.parametrize("state,module", cases(SM, {("assam", "flood"): NAN_LEAK} if os.getenv("TARGET_ENV") == "prod" else {}))
 def test_no_served_indicator_field_is_the_literal_nan(state, module):
     bad = [(i["slug"], k) for i in d.served_module_indicators(code(state), module) for k, v in i.items() if isinstance(v, str) and v.strip().lower() in ("nan", "none")]
     assert not bad, bad[:5]
 
 
-@pytest.mark.parametrize("state,module", SM)
+BLANK_SOURCE = "indicators served with a blank data_source (IDS-DRR-Data-Management#129)"
+
+
+@pytest.mark.parametrize("state,module", cases(SM, {sm: BLANK_SOURCE for sm in [
+    ("assam", "flood"), ("assam", "heat"), ("himachal_pradesh", "flood"),
+    ("odisha", "flood"), ("odisha", "heat"), ("uttar_pradesh", "flood")]}))
+def test_every_visible_indicator_has_a_data_source(state, module):
+    blank = [i["slug"] for i in d.served_module_indicators(code(state), module) if not (i["data_source"] or "").strip()]
+    assert not blank, blank
+
+
+@pytest.mark.parametrize("state,module", cases(SM, {
+    ("himachal_pradesh", "flood"): "9 HP flood indicators have no description (ids-drr-india-plugin#67)"}))
 def test_every_visible_indicator_has_a_description(state, module):
     blank = [i["slug"] for i in d.served_module_indicators(code(state), module) if not (i["long_description"] or "").strip()]
     assert not blank, blank
@@ -372,8 +382,7 @@ def test_district_view_data_without_module_is_safe(state):
 
 
 @pytest.mark.parametrize("state", cases(["assam", "odisha"], {
-    "assam": "module-less districtViewData blends shared flood/heat slugs",
-    "odisha": "module-less districtViewData blends shared flood/heat slugs"}))
+    "assam": "module-less districtViewData blends shared flood/heat slugs"}))
 def test_shared_slugs_without_module_agree_with_flood(state):
     shared = sorted({r["slug"] for r in d.source_visible(state, "flood")} & {r["slug"] for r in d.source_visible(state, "heat")})
     assert shared
