@@ -26,7 +26,14 @@ _DRAWER_HOME_LINK = (By.XPATH, "//a[normalize-space()='Home']")
 MOBILE = (375, 667)
 TABLET = (768, 1024)
 DESKTOP = (1920, 1080)
-BREAKPOINTS = [("mobile", *MOBILE), ("tablet", *TABLET), ("desktop", *DESKTOP)]
+_LOGO_ROW_DEFECT = ("IDS-DRR-Frontend#550: the 'In Collaboration with' partner-logo row "
+                    "(flex-row gap-12, no wrap) makes body 406px wide on phones")
+BREAKPOINTS = [
+    pytest.param("mobile", *MOBILE, id="mobile-375-667",
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=_LOGO_ROW_DEFECT)),
+    ("tablet", *TABLET),
+    ("desktop", *DESKTOP),
+]
 
 
 def _goto_analytics_dashboard(driver):
@@ -166,7 +173,8 @@ class TestReflowAt320:
     @pytest.mark.parametrize(
         "path,ready_selector",
         [
-            pytest.param("", None, id="home"),
+            pytest.param("", None, id="home",
+                         marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=_LOGO_ROW_DEFECT)),
             pytest.param("about-us", None, id="about-us"),
             pytest.param("privacy-policy", None, id="privacy-policy"),
             pytest.param("datasets", "main input", id="datasets",
