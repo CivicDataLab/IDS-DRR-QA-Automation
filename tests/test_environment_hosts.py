@@ -34,7 +34,7 @@ def _cert_days_left(host):
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("host", [h for h in {HOST, API} if h])
+@pytest.mark.parametrize("host", sorted({h for h in (HOST, API) if h}))
 def test_certificate_valid_and_not_expiring(host):
     assert _cert_days_left(host) > 14, f"{host}: certificate expires in under 14 days"
 
