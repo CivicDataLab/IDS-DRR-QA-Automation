@@ -6,6 +6,7 @@ Run:
     pytest tests/test_site_pages.py -v
 """
 
+import html
 import re
 from urllib.parse import urlparse
 
@@ -140,15 +141,13 @@ class TestRobotsAndSitemap:
         """robots.txt allows all user agents"""
         text = fetch_text("robots.txt").text
         assert "user-agent: *" in text.lower() and "Allow: /" in text
-
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: robots.txt Sitemap line is not an absolute URL")
     def test_robots_sitemap_line_is_absolute(self):
         """The Sitemap: directive must be an absolute URL"""
         line = next(l for l in fetch_text("robots.txt").text.splitlines() if l.lower().startswith("sitemap:"))
         assert re.match(r"(?i)sitemap:\s*https?://", line), line
 
     def _locs(self):
-        return re.findall(r"<loc>([^<]+)</loc>", fetch_text("sitemap.xml").text)
+        return [html.unescape(l) for l in re.findall(r"<loc>([^<]+)</loc>", fetch_text("sitemap.xml").text)]
 
     def test_sitemap_lists_hub_and_views_for_every_backend_module(self):
         """sitemap.xml has each state hub and each module's analytics views (no chart for heat)"""
@@ -171,14 +170,10 @@ class TestRobotsAndSitemap:
             if r.status_code != 200:
                 bad[loc] = r.status_code
         assert not bad, bad
-
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: sitemap.xml locs are relative paths, not absolute URLs")
     def test_sitemap_locs_are_absolute(self):
         """The sitemap protocol requires absolute http(s) URLs in <loc>"""
         relative = [l for l in self._locs() if not l.startswith(("http://", "https://"))]
         assert not relative, relative[:3]
-
-    @pytest.mark.xfail(strict=True, reason="DRR-UI: sitemap.xml omits /glossary")
     def test_sitemap_lists_glossary(self):
         """The public glossary page is in the sitemap like about-us and privacy-policy"""
         assert any(l.rstrip("/").endswith("/glossary") for l in self._locs())
