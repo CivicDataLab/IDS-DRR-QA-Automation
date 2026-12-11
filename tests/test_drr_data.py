@@ -411,11 +411,20 @@ def test_shared_slugs_with_heat_module_match_heat_source(state):
     assert not bad, bad[:5]
 
 
+# Prod serves plugin main; ids-drr-india-plugin#64 (new-domain links) is on staging only.
+@pytest.mark.parametrize("state,module", cases(SM, {sm: "dataset links still on drr.open-contracting.in (ids-drr-india-plugin#64 not on main)"
+    for sm in [("assam", "flood"), ("uttar_pradesh", "flood")]} if os.getenv("TARGET_ENV") == "prod" else {}))
+def test_dataset_links_use_the_new_domain(state, module):
+    """ids-drr-india-plugin#64: indicator dataset links point at drr.civicdataspace.in."""
+    old = [i["slug"] for i in d.served_module_indicators(code(state), module) if "open-contracting.in" in (i["IDS_dataSpace"] or "")]
+    assert not old, old[:5]
+
+
 # ---------------------------------------------------------------- rasters
 
 @pytest.mark.parametrize("state", cases(["assam", "odisha"], {
-    "assam": "heat raster has a period with no data",
-    "odisha": "2026_11 heat raster is in the source but dev doesn't serve the period (dev deploys paused 2026-12-10)"}))
+    "assam": "heat raster has a period with no data (ids-drr-india-plugin#57)",
+    "odisha": "heat raster LST_ODISHA_2026_11 has no data row (ids-drr-india-plugin#66)"}))
 def test_heat_rasters_match_heat_periods(state):
     assert d.source_rasters(state) == set(d.served_periods(code(state), "heat"))
 
