@@ -291,8 +291,7 @@ def test_get_states_heat_module_periods(state):
     assert heat["latest_time_period"] == heat["time_periods"][0]
 
 
-@pytest.mark.parametrize("state", cases(["assam", "odisha"], {
-    "assam": "heat data is behind flood", "odisha": "heat data is behind flood"}))
+@pytest.mark.parametrize("state", cases(["assam", "odisha"], {"assam": "heat data is behind flood"}))
 def test_heat_is_as_fresh_as_flood(state):
     assert d.served_periods(code(state), "heat")[0] == d.served_periods(code(state), "flood")[0]
 
@@ -414,7 +413,9 @@ def test_shared_slugs_with_heat_module_match_heat_source(state):
 
 # ---------------------------------------------------------------- rasters
 
-@pytest.mark.parametrize("state", cases(["assam", "odisha"], {"assam": "heat raster has a period with no data"}))
+@pytest.mark.parametrize("state", cases(["assam", "odisha"], {
+    "assam": "heat raster has a period with no data",
+    "odisha": "2026_11 heat raster is in the source but dev doesn't serve the period (dev deploys paused 2026-12-10)"}))
 def test_heat_rasters_match_heat_periods(state):
     assert d.source_rasters(state) == set(d.served_periods(code(state), "heat"))
 
