@@ -87,8 +87,8 @@ class TestFilterDrawer:
         """The Filter button opens a drawer with District, Revenue-circle, Month, Clear All and Apply"""
         mobile.open("assam", "flood", "risk-score")
         _tap(driver, M.FILTER_BUTTON)
-        dialog = WebDriverWait(driver, 10).until(lambda d: (_visible(d, M.DIALOG) or [None])[0])
-        text = dialog.text
+        # the dialog is visible before its content renders; wait for text, not just the node
+        text = WebDriverWait(driver, 10).until(lambda d: next((e.text for e in _visible(d, M.DIALOG) if e.text.strip()), None))
         for expected in ("Filters", "District", "Revenue-circle", "Month", "Clear All", "Apply"):
             assert expected in text, f"{expected!r} missing from the filter drawer: {text!r}"
 
