@@ -47,6 +47,9 @@ class FooterLocators:
     # a Privacy Policy link. The header logo is untouched (see HEADER_LOGO above);
     # this was footer-only.
     CDL_LOGO = (By.XPATH, "//img[@alt='CivicDataLab Logo']")
+    # Footer partner logo beside CDL (ids-drr-india-branding#68). The About page
+    # also has an "OSDMA Logo" img; this one is the round footer variant.
+    OSDMA_LOGO = (By.XPATH, "//img[@alt='OSDMA Logo' and contains(@class,'rounded-full')]")
     OCP_LOGO = (By.XPATH, "//body//main//footer//div//div//img[@alt='OCP Logo']")
 
     # Partner logos
