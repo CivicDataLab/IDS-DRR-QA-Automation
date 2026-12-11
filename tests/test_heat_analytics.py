@@ -89,10 +89,10 @@ class TestHeatDashboard:
         """Heat table lists regions with the composite score and the four section scores"""
         page.open(_slug(state_key), "heat", ROOT, view="table")
         page.wait_for_table()
-        assert page.table_headers() == [
-            "Region Name", "Region Boundary", "Composite Heat Risk",
-            "Hazard", "Exposure", "Vulnerability", "Government Response",
-        ]
+        headers = page.table_headers()
+        assert headers[:3] == ["Region Name", "Region Boundary", "Composite Heat Risk"]
+        # section column order differs between prod and preview, so compare as a set
+        assert sorted(headers[3:]) == ["Exposure", "Government Response", "Hazard", "Vulnerability"], headers
         assert page.table_rows(), "heat table has no rows"
         scores = {v for col in range(2, 7) for v in page.table_column(col)}
         assert scores <= RISK_LABELS | {"NA", ""}, f"unexpected score cells: {scores - RISK_LABELS}"
