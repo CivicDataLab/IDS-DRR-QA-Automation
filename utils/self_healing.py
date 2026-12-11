@@ -227,6 +227,7 @@ class SelfHealingLocator:
         - /html/body/div[1]/button -> //button
         - //div[@class='exact-class'] -> //div[contains(@class, 'exact-class')]
         """
+        import re
         relaxed = []
 
         # Relax to the target element's own tag — bare, no predicate. This must
@@ -239,7 +240,9 @@ class SelfHealingLocator:
         last_segment = next((p for p in reversed(xpath.split('/')) if p), None)
         if last_segment:
             tag = last_segment.split('[')[0].strip()
-            if tag and tag != '*':
+            # a '/' inside a predicate (contains(@href,'/datasets')) makes the last
+            # split piece garbage, not a tag; only relax to a real tag name
+            if re.fullmatch(r'[A-Za-z][\w-]*', tag):
                 relaxed.append(f"//{tag}")
 
         # Convert exact attribute matches to contains
