@@ -108,14 +108,15 @@ class CommonPage(BasePage):
         Check if a footer logo is visible
 
         Args:
-            logo_name: 'cdl' or 'ocp'
+            logo_name: 'cdl', 'ocp' or 'osdma'
 
         Returns:
             bool: Visibility status
         """
         logo_map = {
             'cdl': FooterLocators.CDL_LOGO,
-            'ocp': FooterLocators.OCP_LOGO
+            'ocp': FooterLocators.OCP_LOGO,
+            'osdma': FooterLocators.OSDMA_LOGO
         }
 
         if logo_name.lower() not in logo_map:
