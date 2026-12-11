@@ -75,8 +75,7 @@ def test_preview_api_stays_open_for_the_browser():
 @pytest.mark.parametrize("old", OLD_FRONTENDS)
 def test_old_frontend_hosts_redirect_to_prod(old):
     r = requests.get(f"https://{old}/en/assam?x=1", timeout=Config.HTTP_TIMEOUT, allow_redirects=False)
-    # 302 while the move is being verified; switch to 301 together with the nginx change.
-    assert r.status_code in (301, 302)
+    assert r.status_code == 301
     assert r.headers["Location"] == f"https://{PROD_HOST}/en/assam?x=1", "path and query must survive the redirect"
 
 
