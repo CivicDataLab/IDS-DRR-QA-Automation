@@ -1,0 +1,36 @@
+name: Targeted
+
+# Run only the named tests (new/changed ones) as evidence before merging them
+# into the main suite. Own concurrency group: never cancels or is cancelled by
+# PR, main or dispatch (deploy gating) runs.
+on:
+  workflow_dispatch:
+    inputs:
+      test_path:
+        description: Path(s) passed to pytest, e.g. tests/test_cov_ui_home.py
+        required: true
+        type: string
+      target_env:
+        description: preview or prod
+        type: choice
+        options: [preview, prod]
+        default: preview
+      workers:
+        type: number
+        default: 2
+
+concurrency:
+  group: targeted
+  cancel-in-progress: false
+
+jobs:
+  targeted:
+    name: Targeted tests
+    uses: ./.github/workflows/_test.yml
+    with:
+      markers: "not heavy_ui"
+      shards: "[1]"
+      workers: ${{ fromJSON(inputs.workers) }}
+      target_env: ${{ inputs.target_env }}
+      test_path: ${{ inputs.test_path }}
+    secrets: inherit
