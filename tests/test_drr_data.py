@@ -82,7 +82,9 @@ def test_served_modules_equal_configured_modules(state):
 def test_state_resource_id_is_uuid_and_resolves_on_dataspace(state):
     rid = d.served_state(state)["resource_id"]
     assert ID_RE.match(rid), rid
-    base = Config.DATASPACE_DEV_API_URL.rsplit("/api/", 1)[0]
+    # prod serves prod DataSpace resource ids; preview serves dev ones
+    api = Config.DATASPACE_PROD_API_URL if os.getenv("TARGET_ENV") == "prod" else Config.DATASPACE_DEV_API_URL
+    base = api.rsplit("/api/", 1)[0]
     try:
         r = requests.post(f"{base}/api/generate-dynamic-chart/{rid}", json={}, timeout=Config.HTTP_TIMEOUT)
     except requests.RequestException as exc:
