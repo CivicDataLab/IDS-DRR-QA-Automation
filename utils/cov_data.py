@@ -29,7 +29,12 @@ def ctx(key, module):
     s = d.served_state(key)
     inds = d.served_module_indicators(s["code"], module)
     assert inds, f"{key}/{module}: no indicators served"
-    return s, inds[0]["slug"], d.served_periods(s["code"], module)
+    periods = d.served_periods(s["code"], module)
+    # first indicator that has latest-period rows (prod can serve an indicator before its data lands)
+    slug = next((i["slug"] for i in inds if d.served_values(s["code"], module, i["slug"], periods[0])), None)
+    if slug is None:
+        pytest.skip(f"{key}/{module}: no indicator has data at {periods[0]} on this environment")
+    return s, slug, periods
 
 
 def q(op, slug, module, period, code, geo_type=None, extra=""):
