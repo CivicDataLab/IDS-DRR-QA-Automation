@@ -63,10 +63,32 @@ class DriverFactory:
         driver.set_page_load_timeout(Config.PAGE_LOAD_TIMEOUT)
         driver.implicitly_wait(Config.IMPLICIT_WAIT)
 
+        DriverFactory.retry_dns_failures(driver)
+
         from utils.basic_auth import prime_driver
         prime_driver(driver)
 
         return driver
+
+    @staticmethod
+    def retry_dns_failures(driver, attempts=4, delay=3):
+        """CI runners intermittently fail to resolve the site (net::ERR_NAME_NOT_RESOLVED),
+        leaving a blank page; retry the navigation instead of failing the test."""
+        import time
+        from selenium.common.exceptions import WebDriverException
+        original = driver.get
+
+        def get(url):
+            for attempt in range(attempts):
+                try:
+                    return original(url)
+                except WebDriverException as exc:
+                    if "ERR_NAME_NOT_RESOLVED" not in str(exc) or attempt == attempts - 1:
+                        raise
+                    print(f"⚠️  DNS failure loading {url}; retry {attempt + 1}/{attempts - 1}")
+                    time.sleep(delay)
+
+        driver.get = get
 
     @staticmethod
     def quit_driver(driver):
