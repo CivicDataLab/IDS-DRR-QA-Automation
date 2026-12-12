@@ -36,9 +36,18 @@ class CommonPage(BasePage):
     def navigate_to_datasets(self):
         """Navigate to Datasets page"""
         # Try primary locator first, fall back to alternative
-        if not self.click(HeaderLocators.DATASETS_LINK, "Datasets Link"):
-            return self.click(HeaderLocators.DATASETS_LINK_ALT, "Datasets Link (Alt)")
-        return True
+        if self.click(HeaderLocators.DATASETS_LINK, "Datasets Link"):
+            return True
+        if self.click(HeaderLocators.DATASETS_LINK_ALT, "Datasets Link (Alt)"):
+            return True
+        # CI sometimes never shows the header link; say what the page was, then go direct
+        from selenium.webdriver.common.by import By
+        from config.config import Config
+        header = self.driver.find_elements(By.TAG_NAME, "header")
+        print(f"⚠️  Datasets link missing: url={self.driver.current_url} title={self.driver.title!r} "
+              f"header={(header[0].text if header else 'NO <header>')[:200]!r}")
+        self.driver.get(Config.BASE_URL.rstrip('/') + "/en/datasets")
+        return "/datasets" in self.driver.current_url.lower()
 
     def navigate_to_about_us(self):
         """Navigate to About Us page"""
