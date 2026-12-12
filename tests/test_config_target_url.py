@@ -3,7 +3,19 @@ import importlib
 import os
 from unittest import mock
 
+import pytest
+
 import config.config as cfg
+
+
+@pytest.fixture(autouse=True)
+def _restore_real_config():
+    """These tests reload Config under fake env; later tests in the same worker must see the real one."""
+    yield
+    from utils import basic_auth
+
+    importlib.reload(cfg)
+    importlib.reload(basic_auth)
 
 
 def _base(env):
