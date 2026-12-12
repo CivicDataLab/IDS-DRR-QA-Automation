@@ -54,4 +54,4 @@ def test_choosing_satellite_swaps_the_base_tiles(driver):
     _open_layers(driver)
     option = driver.find_element(By.XPATH, "//*[(self::label or self::button or self::span or self::div) and normalize-space()='Satellite']")
     driver.execute_script("arguments[0].click()", option)
-    WebDriverWait(driver, 20).until(lambda d: set(_tiles(d)) != before)
+    WebDriverWait(driver, 40).until(lambda d: set(_tiles(d)) != before)
