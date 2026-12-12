@@ -52,7 +52,7 @@ def code(state):
 # ---------------------------------------------------------------- states, modules, names
 
 def test_served_states_are_exactly_the_configured_states():
-    assert {s["slug"] for s in d.served_states()} == {k.replace("_", "-") for k in STATES}
+    assert {s["slug"] for s in d.served_states()} == {k.replace("_", "-") for k in STATES if Config.state_is_visible(k)}
     assert set(STATES) == {s["name"].lower().replace(" ", "_") for s in d.source_config()["states"] if not s.get("hidden")}
 
 
@@ -288,6 +288,7 @@ def test_get_states_periods_agree_with_flood_periods(state):
 
 @pytest.mark.parametrize("state", ["assam", "odisha"])
 def test_get_states_heat_module_periods(state):
+    d.served_state(state)  # skips a state hidden on this environment
     heat = next(s for s in d.gql('{ getStates(module:"heat"){ slug time_periods latest_time_period } }')["data"]["getStates"] if s["slug"] == state)
     assert heat["time_periods"] == d.served_periods(code(state), "heat")
     assert heat["latest_time_period"] == heat["time_periods"][0]
