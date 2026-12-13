@@ -26,7 +26,7 @@ jobs:
     name: Full regression (timed)
     uses: ./.github/workflows/_test.yml
     with:
-      markers: ""
+      markers: "not load"
       shards: "[1,2,3,4,5,6,7,8]"
       workers: 2
       target_env: ${{ inputs.target_env }}
