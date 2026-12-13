@@ -196,6 +196,7 @@ jobs:
         with:
           name: durations-shard-${{ matrix.shard }}
           path: .test_durations_shard_${{ matrix.shard }}
+          include-hidden-files: true  # the fragment is a dotfile; v4 skips those by default
           retention-days: 7
           if-no-files-found: error
 
