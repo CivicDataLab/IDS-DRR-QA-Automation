@@ -112,6 +112,32 @@ class TestDistrictViewData:
         assert response.status_code < 500
         assert response.json()["errors"]
 
+    @pytest.mark.pending_pr("IDS-DRR-Data-Management#138")
+    def test_omitted_module_matches_flood_not_whichever_module_wrote_last(self, period):
+        """indcFilter with no module must behave like module: "flood" (the documented
+        default), not silently return whatever module's row happens to win in the
+        DB. sum-population is stored once per module per district, so without a
+        module filter the two rows for the same district compete; only their value
+        string format differs (heat's carries a trailing " number", flood's does
+        not), which is what lets this test tell them apart without relying on
+        query ordering being stable forever.
+        """
+        code = "21-388"
+        p = period("21", "flood")
+        omitted = gql_data(
+            f'{{ districtViewData(indcFilter: {{slug: "{SLUG}"}}, '
+            f'dataFilter: {{dataPeriod: "{p}"}}, geoFilter: {{code: ["{code}"]}}) }}'
+        )["districtViewData"]
+        flood = gql_data(
+            f"{{ districtViewData({_filters('flood', p, [code])}) }}"
+        )["districtViewData"]
+
+        assert omitted and flood, "fixture district has no rows this period"
+        assert omitted[0][SLUG]["value"] == flood[0][SLUG]["value"], (
+            "module-omitted districtViewData diverged from explicit module=flood: "
+            f"{omitted[0][SLUG]['value']!r} != {flood[0][SLUG]['value']!r}"
+        )
+
 
 @pytest.mark.flow
 class TestTableData:
