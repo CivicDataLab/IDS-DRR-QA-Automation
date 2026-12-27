@@ -10,6 +10,7 @@ from locators.module_analytics_locators import (
     ActionLocators,
     AnalyticsViewLocators,
     DetailPaneLocators,
+    DrillDownLocators,
     HubLocators,
     MobileAnalyticsLocators,
     ModuleAnalyticsLocators,
@@ -282,6 +283,52 @@ class ModuleAnalyticsPage(BasePage):
 
     def has_dialog(self):
         return bool(self.driver.find_elements(*MobileAnalyticsLocators.DIALOG))
+
+    def table_grid(self):
+        """Every body row of the analytics table as a list of cell texts (one script call)."""
+        return self.driver.execute_script(
+            "return [...document.querySelectorAll('main table tbody tr')]"
+            ".map(r => [...r.cells].map(c => c.innerText.replace(/\\s+/g, ' ').trim()))"
+        )
+
+    def poll_table(self, done, timeout=45):
+        """Re-read the table (100 rows a page) until done(grid) holds; returns the last grid seen.
+
+        The table remounts on every data change and drops back to 10 rows, so the page size
+        is set again inside the loop. Callers assert on the result, so a mismatch fails there.
+        """
+        import time
+
+        grid, end = [], time.time() + timeout
+        while time.time() < end:
+            try:
+                select = Select(self.driver.find_element(*AnalyticsViewLocators.ROWS_PER_PAGE))
+                if select.first_selected_option.text.strip() != "100":
+                    select.select_by_visible_text("100")
+                grid = self.table_grid()
+                if done(grid):
+                    return grid
+            except Exception:
+                pass  # mid-remount: stale select or rows
+            time.sleep(1)
+        return grid
+
+    def sub_district_names(self, timeout=None):
+        """Options of the sub-district dropdown (placeholder excluded), once it has filled."""
+        def names(d):
+            return [o.text.strip() for o in d.find_elements(*DrillDownLocators.SUB_DISTRICT_OPTIONS) if o.get_attribute("value")]
+        try:
+            WebDriverWait(self.driver, timeout or Config.LONG_TIMEOUT).until(names)
+        except TimeoutException:
+            pass
+        return names(self.driver)
+
+    def select_sub_district_by_name(self, name):
+        Select(self.driver.find_element(*DrillDownLocators.SUB_DISTRICT_SELECT)).select_by_visible_text(name)
+
+    def select_state(self, name):
+        """Pick a state in the sidebar State picker by its visible name."""
+        Select(self.driver.find_element(*ModuleAnalyticsLocators.STATE_SELECT)).select_by_visible_text(name)
 
 
 class StateHubPage(BasePage):

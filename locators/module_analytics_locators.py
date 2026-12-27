@@ -111,3 +111,10 @@ class SitePageLocators:
     HOME_SECTIONS = (By.CSS_SELECTOR, "main section")
     HEADINGS = (By.CSS_SELECTOR, "main h1, main h2, main h3")
     PRIVACY_HEADINGS = (By.CSS_SELECTOR, "main h1, main h2")
+
+
+class DrillDownLocators:
+    """Sub-district dropdown (revenue circle / block / tehsil / sub district, per state child_type)."""
+
+    SUB_DISTRICT_SELECT = (By.NAME, "revenue-circle-select")
+    SUB_DISTRICT_OPTIONS = (By.CSS_SELECTOR, "select[name='revenue-circle-select'] option")
