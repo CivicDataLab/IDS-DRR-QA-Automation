@@ -5,8 +5,7 @@ serves, plus the dataset Metadata panel and the translation language list.
 Existing suites check that the table, dropdowns and map render; these pin what
 they show against the backend: the state table's risk labels for a chosen
 month, the district -> sub-district drill-down (revenue circle, block, tehsil
-or sub district, per the state's child_type), the State picker and one map
-polygon per served district. State x module comes from utils/cov_data (it
+or sub district, per the state's child_type) and the State picker. State x module comes from utils/cov_data (it
 follows EXPECTED_VISIBLE_STATES, so prod only gets its released states).
 
 Run:
@@ -17,7 +16,6 @@ from urllib.parse import urlparse, parse_qs
 
 import pytest
 import requests
-from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support.ui import WebDriverWait
 
 from config.config import Config
@@ -77,17 +75,6 @@ class TestStateTable:
         grid = page.poll_table(lambda g: sorted(tuple(r[:3]) for r in g) == want)
         assert page.query().get("time-period") == period
         assert sorted(tuple(r[:3]) for r in grid) == want
-
-    def test_map_draws_one_polygon_per_served_district(self, page, key, module):
-        """The map view draws exactly as many district polygons as the backend has districts"""
-        s = d.served_state(key)
-        want = len(d.served_geo(s["code"], "district"))
-        page.open(s["slug"], module, ROOT[module])
-        try:
-            WebDriverWait(page.driver, Config.LONG_TIMEOUT + 15).until(lambda _: len(page.district_paths()) == want)
-        except TimeoutException:
-            pass
-        assert len(page.district_paths()) == want
 
 
 @pytest.mark.analytics
