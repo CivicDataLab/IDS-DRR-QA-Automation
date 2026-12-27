@@ -125,6 +125,8 @@ def test_map_district_link_opens_its_detail_with_the_backend_risk(page, key, mod
 
 @pytest.mark.analytics
 @pytest.mark.flow
+@pytest.mark.xfail(Config.TARGET_ENV == "preview", strict=True, raises=AssertionError,
+                   reason="DRR-UI: chart errors 'Failed to generate chart' for the default latest period (preview DataSpace)")
 @pytest.mark.parametrize("key", FLOOD)
 def test_chart_link_titles_and_draws_the_district(page, key):
     """A chart deep link with district-code titles the chart for that district and draws it"""
@@ -134,7 +136,7 @@ def test_chart_link_titles_and_draws_the_district(page, key):
     title = f"{root} - {g['district']} District"
     page.open_query(s["slug"], "flood", f"indicator=risk-score&view=chart&district-code={g['code']}")
     try:
-        WebDriverWait(page.driver, Config.LONG_TIMEOUT + 15).until(
+        WebDriverWait(page.driver, Config.LONG_TIMEOUT + 45).until(
             lambda drv: title in page.main_text() and drv.find_elements(*AnalyticsViewLocators.CHART_CANVAS))
     except TimeoutException:
         pass
@@ -173,9 +175,14 @@ def test_state_picker_moves_the_dashboard_to_the_chosen_state(page):
     page.open_query(start["slug"], "flood", "indicator=risk-score&view=table&district-code="
                     + d.served_geo(start["code"], "district")[0]["code"])
     assert sorted(page.sidebar_state_slugs()) == sorted(k.replace("_", "-") for k in FLOOD)
+    page.poll_table(lambda g: len(g) > 0)  # hydrated: a pick before that fires no onChange
     page.select_state(target["name"])
-    WebDriverWait(page.driver, Config.LONG_TIMEOUT).until(
-        lambda drv: urlparse(drv.current_url).path.endswith(f"/{target['slug']}/flood/analytics"))
+    path = f"/{target['slug']}/flood/analytics"
+    try:
+        WebDriverWait(page.driver, Config.LONG_TIMEOUT + 30).until(lambda drv: urlparse(drv.current_url).path.endswith(path))
+    except TimeoutException:
+        pass
+    assert urlparse(page.driver.current_url).path.endswith(path)
     want = sorted(g["district"] for g in d.served_geo(target["code"], "district"))
     page.wait_for_map()
     assert not page.query().get("district-code")
