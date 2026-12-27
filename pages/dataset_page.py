@@ -1,5 +1,5 @@
 from pages.base_page import BasePage
-from locators.dataset_locators import DatasetPageLocators, DatasetInfoPageLocators
+from locators.dataset_locators import DatasetPageLocators, DatasetInfoPageLocators, DatasetMetadataLocators
 from config.config import Config
 
 
@@ -248,3 +248,25 @@ class DatasetInfoPage(BasePage):
     def take_dataset_screenshot(self, filename):
         """Take screenshot in datasets directory"""
         return self.take_screenshot(filename, self.screenshot_dir)
+
+    def first_dataset_href(self):
+        """href of the first dataset card on the listing."""
+        from selenium.webdriver.support.ui import WebDriverWait
+        WebDriverWait(self.driver, Config.LONG_TIMEOUT).until(
+            lambda d: d.find_elements(*DatasetPageLocators.FIRST_DATASET_CARD)
+        )
+        return self.driver.find_element(*DatasetPageLocators.FIRST_DATASET_CARD).get_attribute("href")
+
+    def metadata_panel_text(self):
+        """Text of the desktop Metadata panel, once it and a resource download link have rendered."""
+        from selenium.webdriver.support.ui import WebDriverWait
+        WebDriverWait(self.driver, Config.LONG_TIMEOUT).until(
+            lambda d: d.find_elements(*DatasetMetadataLocators.PANEL) and d.find_elements(*DatasetMetadataLocators.DOWNLOAD_LINKS)
+        )
+        return self.driver.find_element(*DatasetMetadataLocators.PANEL).text
+
+    def metadata_category_hrefs(self):
+        return [a.get_attribute("href") for a in self.driver.find_elements(*DatasetMetadataLocators.CATEGORY_LINKS)]
+
+    def download_hrefs(self):
+        return [a.get_attribute("href") for a in self.driver.find_elements(*DatasetMetadataLocators.DOWNLOAD_LINKS)]
