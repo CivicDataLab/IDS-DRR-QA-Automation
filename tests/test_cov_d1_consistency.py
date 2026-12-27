@@ -15,8 +15,8 @@ pytestmark = pytest.mark.drr_data
 def leaf(s, module, periods):
     """A leaf indicator whose newest and oldest values differ, so a query on the wrong period shows."""
     for slug in [n["slug"] for r in d.served_tree(s["code"], module) for p in r["children"] for n in p["children"]]:
-        new = d.served_values(s["code"], module, slug, periods[0])
-        if any(v is not None for v in new.values()) and new != d.served_values(s["code"], module, slug, periods[-1]):
+        new, old = (d.served_values(s["code"], module, slug, p) for p in (periods[0], periods[-1]))
+        if all(any(v is not None for v in x.values()) for x in (new, old)) and new != old:
             return slug
     pytest.skip(f"{s['slug']}/{module}: no leaf indicator changes between {periods[-1]} and {periods[0]}")
 
@@ -116,17 +116,33 @@ def test_indicator_is_invisible_under_the_wrong_module(key, module):
     if slug in {i["slug"] for i in d.served_module_indicators(s["code"], wrong)}:
         pytest.skip(f"{slug} is served in both modules")
     p, code = periods[0], s["code"]
+    child = d.served_child_codes(code, s["child_type"])[0][0]
 
     def served(mod):
         dvd = values(run(q("districtViewData", slug, mod, p, code))[0]["districtViewData"], slug, "district-code")
         table = values(run(q("tableData", slug, mod, p, code))[0]["tableData"], slug, "district-code")
         dmap = feature_values(run(q("districtMapData", slug, mod, p, code))[0]["districtMapData"], slug)
         trend = run(q("getTimeTrends", slug, mod, p, code, extra=',period:"3M"'))[0]["getTimeTrends"][slug][p]
-        return {"districtViewData": dvd, "tableData": table, "districtMapData": dmap, "getTimeTrends": trend}
+        out = {"districtViewData": dvd, "tableData": table, "districtMapData": dmap, "getTimeTrends": trend}
+        if module == "flood":  # heat has no child data, so only flood has a child-level control
+            out["revCircleMapData"] = feature_values(run(q("revCircleMapData", slug, mod, p, code))[0]["revCircleMapData"], slug)
+            out["revCircleViewData"] = run(q("revCircleViewData", slug, mod, p, child))[0]["revCircleViewData"]
+        return out
 
     assert all(served(module).values()), f"control: {slug} has no {module} values at {p}"
     leaked = {k: len(v) for k, v in served(wrong).items() if v}
     assert not leaked, f"{module} indicator {slug} served under module {wrong}: {leaked}"
+
+
+@pytest.mark.xfail(strict=True, reason="DRR-API: hidden indicator topsis-score is served by the map and trend queries (no is_visible filter)")
+@pytest.mark.parametrize("op", ["districtMapData", "revCircleMapData", "getTimeTrends"])
+def test_hidden_indicator_is_not_served_by_map_or_trend(op):
+    s = d.served_state("assam")
+    p = d.served_periods(s["code"], "flood")[0]
+    assert not d.served_values(s["code"], "flood", "topsis-score", p), "control: districtViewData serves the hidden indicator"
+    data = run(q(op, "topsis-score", "flood", p, s["code"], extra=',period:"3M"' if op == "getTimeTrends" else ""))[0][op]
+    got = data["topsis-score"][p] if op == "getTimeTrends" else feature_values(data, "topsis-score")
+    assert not got, f"{op} serves {len(got)} values of the hidden indicator"
 
 
 @pytest.mark.parametrize("key,module", cases(SM))
