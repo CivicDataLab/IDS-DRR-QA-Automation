@@ -5,20 +5,24 @@ serves, plus the dataset Metadata panel and the translation language list.
 Existing suites check that the table, dropdowns and map render; these pin what
 they show against the backend: the state table's risk labels for a chosen
 month, the district -> sub-district drill-down (revenue circle, block, tehsil
-or sub district, per the state's child_type) and the State picker. State x module comes from utils/cov_data (it
+or sub district, per the state's child_type), a district deep link's detail
+pane and chart, and the State picker. State x module comes from utils/cov_data (it
 follows EXPECTED_VISIBLE_STATES, so prod only gets its released states).
 
 Run:
     pytest tests/test_cov_d2_ui.py -v
 """
 
+from datetime import datetime
 from urllib.parse import urlparse, parse_qs
 
 import pytest
 import requests
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support.ui import WebDriverWait
 
 from config.config import Config
+from locators.module_analytics_locators import AnalyticsViewLocators, DetailPaneLocators
 from pages.bhashini_page import BhashiniPage
 from pages.dataset_page import DatasetInfoPage
 from pages.module_analytics_page import ModuleAnalyticsPage
@@ -101,6 +105,41 @@ class TestDistrictDrillDown:
         page.select_district_by_name(district)
         assert sorted(page.sub_district_names()) == [n for n, _ in kids]
         assert page.query().get("district-code") == code
+
+
+@pytest.mark.analytics
+@pytest.mark.flow
+@pytest.mark.parametrize("key,module", cases(SM))
+def test_map_district_link_opens_its_detail_with_the_backend_risk(page, key, module):
+    """A map deep link with district-code opens that district's detail: name, month and the backend's risk level"""
+    s = d.served_state(key)
+    period = _period(s["code"], module)
+    g = sorted(d.served_geo(s["code"], "district"), key=lambda x: x["district"])[0]
+    score = d.served_values(s["code"], module, ROOT[module], period)[g["code"]]
+    page.open_query(s["slug"], module, f"indicator={ROOT[module]}&view=map&time-period={period}&district-code={g['code']}")
+    lines = page.detail_text().split("\n")
+    assert f"{g['district'].upper()} DISTRICT" in lines
+    assert datetime.strptime(period, "%Y_%m").strftime("%b %Y") in " ".join(lines)
+    assert [w for w in DetailPaneLocators.RISK_WORDS if w in lines] == [RISK[int(score)].upper()]
+
+
+@pytest.mark.analytics
+@pytest.mark.flow
+@pytest.mark.parametrize("key", FLOOD)
+def test_chart_link_titles_and_draws_the_district(page, key):
+    """A chart deep link with district-code titles the chart for that district and draws it"""
+    s = d.served_state(key)
+    g = sorted(d.served_geo(s["code"], "district"), key=lambda x: x["district"])[0]
+    root = next(i["name"] for i in d.served_module_indicators(s["code"], "flood") if i["slug"] == "risk-score")
+    title = f"{root} - {g['district']} District"
+    page.open_query(s["slug"], "flood", f"indicator=risk-score&view=chart&district-code={g['code']}")
+    try:
+        WebDriverWait(page.driver, Config.LONG_TIMEOUT + 15).until(
+            lambda drv: title in page.main_text() and drv.find_elements(*AnalyticsViewLocators.CHART_CANVAS))
+    except TimeoutException:
+        pass
+    assert title in page.main_text().split("\n")
+    assert page.driver.find_elements(*AnalyticsViewLocators.CHART_CANVAS)
 
 
 @pytest.mark.analytics
