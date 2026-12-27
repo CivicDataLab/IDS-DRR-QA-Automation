@@ -7,7 +7,7 @@ Read-only GraphQL against IDS_DRR_BACKEND_GRAPHQL_URL; runs on preview and prod 
 import pytest
 
 from utils import drr_data as d
-from utils.cov_data import SM, KEYS, cases, ctx, q, run
+from utils.cov_data import KEYS, SM, cases, ctx, q, run
 
 pytestmark = pytest.mark.drr_data
 
@@ -77,12 +77,13 @@ def test_child_value_is_the_same_in_map_table_pane_and_child_view(key, module, w
     s, slug, p = pick(key, module, which)
     ck = child_key(s)
     fc = run(q("revCircleMapData", slug, module, p, s["code"]))[0]["revCircleMapData"]
+    parent = {f["properties"]["code"]: f["properties"].get("district-code") for f in fc["features"]}
     checked = 0
     for dc in [r["code"] for r in d.served_geo(s["code"], "district")][:2]:
         table = values(run(q("tableData", slug, module, p, dc))[0]["tableData"], slug, ck)
         if not table:
             continue
-        mapped = {k: v for k, v in feature_values(fc, slug).items() if k in {f["properties"]["code"] for f in fc["features"] if f["properties"].get("district-code") == dc}}
+        mapped = {k: v for k, v in feature_values(fc, slug).items() if parent[k] == dc}
         assert mapped == table, f"{dc}: child map != table"
         assert values(run(q("districtViewData", slug, module, p, dc))[0]["districtViewData"], slug, ck) == table, f"{dc}: pane != table"
         for c in sorted(table)[:2]:
