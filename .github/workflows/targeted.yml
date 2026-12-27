@@ -28,7 +28,7 @@ jobs:
     name: Targeted tests
     uses: ./.github/workflows/_test.yml
     with:
-      markers: "not heavy_ui"
+      markers: "not load and not performance"
       shards: "[1]"
       workers: ${{ fromJSON(inputs.workers) }}
       target_env: ${{ inputs.target_env }}
