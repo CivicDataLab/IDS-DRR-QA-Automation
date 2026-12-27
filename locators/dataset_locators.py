@@ -51,3 +51,11 @@ class DatasetInfoPageLocators:
     DOWNLOAD_DATASET_2 = (By.XPATH, "(//main//a[contains(@href, '/api/download/resource/')])[2]")
     DOWNLOAD_DATASET_3 = (By.XPATH, "(//main//a[contains(@href, '/api/download/resource/')])[3]")
     DOWNLOAD_DATASET_4 = (By.XPATH, "(//main//a[contains(@href, '/api/download/resource/')])[4]")
+
+
+class DatasetMetadataLocators:
+    """The desktop Metadata panel on /datasets/<id> (components/Metadata) and the resource download links."""
+
+    PANEL = (By.XPATH, "//main//*[normalize-space()='Metadata']/ancestor::div[contains(@class,'shadow-md')][1]")
+    CATEGORY_LINKS = (By.XPATH, "//main//*[normalize-space()='Metadata']/ancestor::div[contains(@class,'shadow-md')][1]//a[contains(@href,'categories=')]")
+    DOWNLOAD_LINKS = (By.CSS_SELECTOR, "main a[href*='/api/download/resource/']")

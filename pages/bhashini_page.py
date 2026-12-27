@@ -76,3 +76,9 @@ class BhashiniPage(BasePage):
             return True
         except Exception:
             return False
+
+    def script_attribute(self, name, timeout=15):
+        """An attribute of the injected Bhashini script tag (None if the tag never appears)."""
+        if not self._exists(BhashiniLocators.SCRIPT_BY_ID, timeout):
+            return None
+        return self.driver.find_element(*BhashiniLocators.SCRIPT_BY_ID).get_attribute(name)
