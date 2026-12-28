@@ -18,6 +18,9 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.test_accessibility import CRITICAL_IMPACTS, _scan, _wait_for_dom_to_settle
 
+# Scan the page users get, Bhashini widget included (see DriverFactory).
+pytestmark = pytest.mark.bhashini
+
 BASE = Config.BASE_URL.rstrip("/")
 DATASET_ID = "3e760ed0-93c2-4010-aadf-f8f1383a41d3"
 
