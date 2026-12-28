@@ -11,6 +11,7 @@ Run:
 from urllib.parse import urlparse
 
 import pytest
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -83,7 +84,15 @@ def test_footer_links_privacy_policy_and_civicdatalab(driver, path):
 def test_footer_has_bhashini_credit_link(driver, path):
     """The page credits Bhashini with a link to bhashini.gov.in"""
     _open(driver, path)
-    hosts = {urlparse(a.get_attribute("href")).netloc for a in driver.find_elements(By.CSS_SELECTOR, "a[href]")}
+
+    def link_hosts(d):
+        return {urlparse(a.get_attribute("href")).netloc for a in d.find_elements(By.CSS_SELECTOR, "a[href]")}
+    try:  # the credit renders after the header
+        WebDriverWait(driver, 15, ignored_exceptions=(StaleElementReferenceException,)).until(
+            lambda d: "bhashini.gov.in" in link_hosts(d))
+    except TimeoutException:
+        pass
+    hosts = link_hosts(driver)
     if Config.TARGET_ENV == "prod" and "bhashini.gov.in" not in hosts:
         pytest.skip("Bhashini footer credit not released to prod yet")
     assert "bhashini.gov.in" in hosts
