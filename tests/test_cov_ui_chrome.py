@@ -80,6 +80,7 @@ def test_footer_links_privacy_policy_and_civicdatalab(driver, path):
     assert urlparse(hrefs["CivicDataLab"]).netloc == "civicdatalab.in"
 
 
+@pytest.mark.bhashini
 @pytest.mark.parametrize("path", PAGES)
 def test_footer_has_bhashini_credit_link(driver, path):
     """The page credits Bhashini with a link to bhashini.gov.in"""

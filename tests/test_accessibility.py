@@ -22,6 +22,9 @@ from selenium.webdriver.support.ui import WebDriverWait
 from config.config import Config
 from pages.common_page import CommonPage
 
+# Scan the page users get, Bhashini widget included (see DriverFactory).
+pytestmark = pytest.mark.bhashini
+
 CRITICAL_IMPACTS = ("critical", "serious")
 
 
