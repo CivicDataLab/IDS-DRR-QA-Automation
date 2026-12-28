@@ -14,6 +14,11 @@ concurrency:
 
 jobs:
   regression:
+    # One full run on a stack at a time: two together put 16 browsers on preview and
+    # time out its renderer (2026-12-28, #93). max-parallel in _test.yml caps one run only.
+    concurrency:
+      group: full-regression-dev
+      cancel-in-progress: false
     uses: ./.github/workflows/_test.yml
     with:
       markers: "not load and not performance"
