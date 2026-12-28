@@ -72,6 +72,19 @@ def _state_drivers():
         DriverFactory.quit_driver(d)
 
 
+def _open_home(d):
+    """Start a test on the home page; a slow third-party asset must not error the setup.
+
+    The renderer timeout hits while the page is still waiting on late resources
+    (preview runs on 2026-12-28); stop the load and let the test's own waits decide.
+    """
+    from selenium.common.exceptions import TimeoutException
+    try:
+        d.get(Config.BASE_URL)
+    except TimeoutException:
+        d.execute_script("window.stop();")
+
+
 @pytest.fixture(scope="function")
 def driver(request, _state_drivers):
     """
@@ -87,7 +100,7 @@ def driver(request, _state_drivers):
     if state_key:
         if state_key not in _state_drivers:
             d = DriverFactory.create_driver()
-            d.get(Config.BASE_URL)
+            _open_home(d)
             _state_drivers[state_key] = d
 
         d = _state_drivers[state_key]
@@ -97,11 +110,11 @@ def driver(request, _state_drivers):
             d.delete_all_cookies()
             d.execute_script("window.localStorage.clear();")
             d.execute_script("window.sessionStorage.clear();")
-            d.get(Config.BASE_URL)
+            _open_home(d)
         except Exception:
             DriverFactory.quit_driver(d)
             d = DriverFactory.create_driver()
-            d.get(Config.BASE_URL)
+            _open_home(d)
             _state_drivers[state_key] = d
 
         d._healing_events = []
@@ -114,7 +127,7 @@ def driver(request, _state_drivers):
         d = DriverFactory.create_driver()
         d._healing_events = []
         d._test_name = request.node.nodeid
-        d.get(Config.BASE_URL)
+        _open_home(d)
         yield d
         try:
             d.delete_all_cookies()
@@ -132,7 +145,7 @@ def driver_session():
     Discouraged — prefer the state-aware `driver` fixture above.
     """
     d = DriverFactory.create_driver()
-    d.get(Config.BASE_URL)
+    _open_home(d)
     yield d
     DriverFactory.quit_driver(d)
 
