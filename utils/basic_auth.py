@@ -39,8 +39,13 @@ def install_requests_auth():
 
 
 def prime_driver(driver):
-    """Log a Selenium Chrome session in once; Chrome then reuses the credentials for that origin."""
+    """Log a Selenium Chrome session in once; Chrome then reuses the credentials for that origin.
+
+    Primes on /robots.txt, not the home page: the whole site is one basic-auth realm, and
+    loading the app here (with its render-blocking third-party scripts) for every new driver
+    timed out the renderer under the sharded runs.
+    """
     if not enabled():
         return
     parts = urlsplit(Config.BASE_URL)
-    driver.get(f"{parts.scheme}://{quote(Config.USERNAME, safe='')}:{quote(Config.PASSWORD, safe='')}@{parts.netloc}/")
+    driver.get(f"{parts.scheme}://{quote(Config.USERNAME, safe='')}:{quote(Config.PASSWORD, safe='')}@{parts.netloc}/robots.txt")
