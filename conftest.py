@@ -84,7 +84,8 @@ def driver(request, _state_drivers):
     if hasattr(request.node, 'callspec') and 'state_key' in request.node.callspec.params:
         state_key = request.node.callspec.params['state_key']
 
-    if state_key:
+    real_bhashini = request.node.get_closest_marker("bhashini") is not None
+    if state_key and not real_bhashini:
         if state_key not in _state_drivers:
             d = DriverFactory.create_driver()
             d.get(Config.BASE_URL)
@@ -110,8 +111,8 @@ def driver(request, _state_drivers):
         # Driver stays alive — torn down at session end by _state_drivers fixture
 
     else:
-        # Non-state test: fresh Chrome, original behaviour
-        d = DriverFactory.create_driver()
+        # Non-state test (or one needing the real Bhashini script): fresh Chrome
+        d = DriverFactory.create_driver(real_bhashini)
         d._healing_events = []
         d._test_name = request.node.nodeid
         d.get(Config.BASE_URL)

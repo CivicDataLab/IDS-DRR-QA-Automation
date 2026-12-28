@@ -3,14 +3,20 @@ from selenium.webdriver.chrome.options import Options
 from config.config import Config
 import time
 
+BHASHINI_HOST = "translation-plugin.bhashini.co.in"
+
 
 class DriverFactory:
     """Factory class for creating WebDriver instances with performance optimizations"""
 
     @staticmethod
-    def get_chrome_options():
+    def get_chrome_options(real_bhashini=False):
         """Configure and return Chrome options with performance optimizations"""
         options = Options()
+        if not real_bhashini:
+            # The async Bhashini script holds the page's load event, and driver.get waits
+            # on it; when it is slow every page times out. Tests marked `bhashini` load it.
+            options.add_argument(f"--host-resolver-rules=MAP {BHASHINI_HOST} ~NOTFOUND")
         options.add_argument(f"--window-size={Config.WINDOW_WIDTH},{Config.WINDOW_HEIGHT}")
 
         if Config.HEADLESS:
@@ -50,9 +56,9 @@ class DriverFactory:
         return options
 
     @staticmethod
-    def create_driver():
+    def create_driver(real_bhashini=False):
         """Create and return a WebDriver instance with performance settings"""
-        options = DriverFactory.get_chrome_options()
+        options = DriverFactory.get_chrome_options(real_bhashini)
 
         if Config.IS_LOCAL:
             driver = webdriver.Chrome(options=options)
