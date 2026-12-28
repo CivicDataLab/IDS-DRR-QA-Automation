@@ -45,9 +45,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      # The preview stack saturates past ~8 browsers (2026-12-28 probe: /robots.txt up to 6s,
-      # renderer timeouts at 8x2); run at most 4 shards at once.
-      max-parallel: 4
+      # The preview box (2 vCPU, 3.8 GB) saturates under 8 browsers: load 11, the DRR backend's
+      # Postgres at 93% CPU and renderer timeouts on every shard (2026-12-28). 2 shards there.
+      max-parallel: ${{ contains(fromJSON('["dev","preview"]'), inputs.target_env) && 2 || 4 }}
       matrix:
         shard: ${{ fromJSON(inputs.shards) }}
     steps:
