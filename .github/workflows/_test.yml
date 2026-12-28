@@ -45,6 +45,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # The preview stack saturates past ~8 browsers (2026-12-28 probe: /robots.txt up to 6s,
+      # renderer timeouts at 8x2); run at most 4 shards at once.
+      max-parallel: 4
       matrix:
         shard: ${{ fromJSON(inputs.shards) }}
     steps:
