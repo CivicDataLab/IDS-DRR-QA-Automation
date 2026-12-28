@@ -164,16 +164,6 @@ jobs:
             STORE_ARGS=(--store-durations --clean-durations)
           fi
 
-          # TEMP (#93 diagnosis, remove before merge): time Bhashini and the target from the runner.
-          ( while sleep 30; do
-              printf '%s ' "$(date -u +%T)"
-              curl -s -o /dev/null -m 60 -w 'bhashini=%{time_total} ' https://translation-plugin.bhashini.co.in/v3/website_translation_utility.js || printf 'bhashini=ERR '
-              curl -s -o /dev/null -m 60 -u "${HOME_URL_USERNAME:-}:${HOME_URL_PASSWORD:-}" -w 'robots=%{http_code}/%{time_total} ' "$TEST_URL/robots.txt" || printf 'robots=ERR '
-              curl -s -o /dev/null -m 60 -u "${HOME_URL_USERNAME:-}:${HOME_URL_PASSWORD:-}" -w 'en=%{http_code}/%{time_total}\n' "$TEST_URL/en" || echo 'en=ERR'
-            done ) > probe.log 2>&1 &
-          PROBE=$!
-          trap 'kill $PROBE 2>/dev/null; echo "::group::probe timings"; cat probe.log; echo "::endgroup::"' EXIT
-
           # --dist load (not loadgroup): let tests scatter freely across workers so a
           # heavy state isn't pinned to one worker. State Chrome reuse still works per
           # worker via the conftest _state_drivers pool.
