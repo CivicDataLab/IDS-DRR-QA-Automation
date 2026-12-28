@@ -24,8 +24,6 @@ from config.config import Config
 from pages.bhashini_page import BhashiniPage
 from pages.common_page import CommonPage
 
-pytestmark = pytest.mark.bhashini
-
 
 @pytest.mark.component
 @pytest.mark.smoke
